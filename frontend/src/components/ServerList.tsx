@@ -1,5 +1,5 @@
 import { ArrowUpDown, Check, RefreshCw, Sparkles, Zap } from 'lucide-react'
-import { DropdownMenu } from 'radix-ui'
+import { ContextMenu, DropdownMenu } from 'radix-ui'
 import { useDeferredValue, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { useT } from '../i18n'
 import { parseServerName } from '../lib/flag'
@@ -19,6 +19,7 @@ import { Latency } from './Latency'
 import menu from './Menu.module.css'
 import { Protocol } from './Protocol'
 import { SearchField } from './SearchField'
+import { ServerSheet } from './ServerSheet'
 import { Segmented } from './Segmented'
 import styles from './ServerList.module.css'
 
@@ -157,6 +158,8 @@ function GroupNodes({ profileId, group, groups, query, sort, showSelection, meas
   const selectable = group.type === 'select'
   const select = (name: string) => selectProxy(profileId, group.name, name)
   const pending = new Set(measuring)
+  const local = useApp((s) => s.profiles.find((p) => p.id === profileId)?.local ?? false)
+  const [details, setDetails] = useState<string>()
 
   if (!groupNodes.length && !nodes.length) {
     return <p className={styles.empty}>{t.common.noMatch}</p>
@@ -184,8 +187,12 @@ function GroupNodes({ profileId, group, groups, query, sort, showSelection, meas
           pending={pending.has(n.name)}
           disabled={!selectable}
           onSelect={() => select(n.name)}
+          onDetails={() => setDetails(n.name)}
         />
       ))}
+      {details && (
+        <ServerSheet profileId={profileId} name={details} editable={local} onClose={() => setDetails(undefined)} />
+      )}
     </div>
   )
 }
@@ -290,23 +297,40 @@ function RadioItem({ value, children }: { value: string; children: ReactNode }) 
   )
 }
 
-function ServerRow({ node, index, selected, pending, disabled, onSelect }: RowProps & { index: number }) {
+interface ServerRowProps extends RowProps {
+  index: number
+  onDetails: () => void
+}
+
+function ServerRow({ node, index, selected, pending, disabled, onSelect, onDetails }: ServerRowProps) {
+  const t = useT()
   const { flag, title } = parseServerName(node.name)
   return (
-    <button
-      className={styles.row}
-      aria-pressed={selected}
-      disabled={disabled}
-      onClick={onSelect}
-      title={node.name}
-      style={{ '--delay': `${Math.min(index, STAGGER_LIMIT) * STAGGER_MS}ms` } as CSSProperties}
-    >
-      <span className={styles.flag}>{flag}</span>
-      <span className={styles.name}>
-        <span className={styles.title}>{title}</span>
-        <Protocol value={node.protocol} className={styles.sub} />
-      </span>
-      <Latency delay={node.delay} pending={pending} />
-    </button>
+    <ContextMenu.Root>
+      <ContextMenu.Trigger asChild>
+        <button
+          className={styles.row}
+          aria-pressed={selected}
+          disabled={disabled}
+          onClick={onSelect}
+          title={node.name}
+          style={{ '--delay': `${Math.min(index, STAGGER_LIMIT) * STAGGER_MS}ms` } as CSSProperties}
+        >
+          <span className={styles.flag}>{flag}</span>
+          <span className={styles.name}>
+            <span className={styles.title}>{title}</span>
+            <Protocol value={node.protocol} className={styles.sub} />
+          </span>
+          <Latency delay={node.delay} pending={pending} />
+        </button>
+      </ContextMenu.Trigger>
+      <ContextMenu.Portal>
+        <ContextMenu.Content className={`${menu.content} ${styles.contextMenu}`}>
+          <ContextMenu.Item className={menu.item} onSelect={onDetails}>
+            {t.servers.details}
+          </ContextMenu.Item>
+        </ContextMenu.Content>
+      </ContextMenu.Portal>
+    </ContextMenu.Root>
   )
 }

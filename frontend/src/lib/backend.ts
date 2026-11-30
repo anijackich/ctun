@@ -39,6 +39,7 @@ import type {
   RoutingProfile,
   RoutingProfileState,
   RouteTarget,
+  ServerParams,
   SettingsPatch,
   TrafficSample,
 } from './types'
@@ -124,6 +125,9 @@ export const profiles = {
   refresh: (id: string) => ProfileService.Refresh(id),
   remove: (id: string) => ProfileService.Remove(id),
   link: (id: string) => ProfileService.SubscriptionURL(id),
+  config: (id: string) => ProfileService.Config(id),
+  server: (id: string, name: string) => ProfileService.Server(id, name) as Promise<ServerParams>,
+  saveServer: (id: string, name: string, server: ServerParams) => ProfileService.SaveServer(id, name, server),
   groups: (id: string) => ProfileService.Groups(id).then(toGroups),
   select: (id: string, group: string, name: string) => ProfileService.Select(id, group, name),
   testLatency: (id: string, group: string) => ProfileService.TestLatency(id, group).then(toGroups),

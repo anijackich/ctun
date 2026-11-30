@@ -12,7 +12,7 @@ interface CopyButtonProps {
   label: string
 }
 
-function useCopy(text: () => Promise<string>) {
+export function useCopy(text: () => Promise<string>) {
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
@@ -43,14 +43,32 @@ export function CopyText({ value, label }: { value: string; label: string }) {
   const [copied, copy] = useCopy(() => Promise.resolve(value))
   return (
     <button
+      type="button"
       className={`${styles.text} mono`}
-      data-copied={copied || undefined}
       onClick={() => void copy()}
       title={label}
       aria-label={label}
     >
-      <span className={styles.value}>{value}</span>
-      <span className={styles.copied}>{t.common.copied}</span>
+      <span className={styles.swap} data-copied={copied || undefined}>
+        <span>{value}</span>
+        <span className={styles.copied}>{t.common.copied}</span>
+      </span>
     </button>
+  )
+}
+
+export function CopyLabel({ copied }: { copied: boolean }) {
+  const t = useT()
+  return (
+    <span className={styles.swap} data-copied={copied || undefined}>
+      <span>
+        <Copy size={13} />
+        {t.common.copy}
+      </span>
+      <span>
+        <Check size={13} />
+        {t.common.copied}
+      </span>
+    </span>
   )
 }

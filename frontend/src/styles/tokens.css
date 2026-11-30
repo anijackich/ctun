@@ -127,6 +127,11 @@
   --sheet-backdrop: rgb(0 0 0 / 0.18);
   --sheet-bg: rgb(240 240 244 / 0.86);
   --sheet-surface: #ffffff;
+  --code-key: #3f6ec6;
+  --code-string: #4f7a2a;
+  --code-number: #c2571a;
+  --code-literal: #8a3fc2;
+  --code-punctuation: rgb(0 0 0 / 0.4);
 
   --accent: #007aff;
   --on-accent: #ffffff;
@@ -185,6 +190,11 @@
     --sheet-backdrop: rgb(0 0 0 / 0.35);
     --sheet-bg: rgb(40 40 42 / 0.86);
     --sheet-surface: rgb(255 255 255 / 0.06);
+    --code-key: #82aaff;
+    --code-string: #c3e88d;
+    --code-number: #f78c6c;
+    --code-literal: #c792ea;
+    --code-punctuation: rgb(255 255 255 / 0.4);
 
     --accent: #0a84ff;
     --flag-l-min: 0.5;

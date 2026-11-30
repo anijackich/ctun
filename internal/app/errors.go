@@ -24,4 +24,6 @@ var (
 	errInvalidLink    = errors.New("enter an http(s) subscription link")
 	errNameNeeded     = errors.New("enter a name")
 	errNoServer       = errors.New("no server answered the latency test")
+	errServerNotFound = errors.New("server not found")
+	errReadOnlyServer = errors.New("servers of a subscription cannot be edited")
 )

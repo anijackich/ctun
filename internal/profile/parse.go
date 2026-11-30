@@ -69,11 +69,11 @@ func gunzipIfNeeded(body []byte) ([]byte, error) {
 }
 
 type clashDocument struct {
-	Proxies        []map[string]any `yaml:"proxies"`
-	ProxyGroups    []map[string]any `yaml:"proxy-groups"`
-	ProxyProviders map[string]any   `yaml:"proxy-providers"`
-	RuleProviders  map[string]any   `yaml:"rule-providers"`
-	Rules          []string         `yaml:"rules"`
+	Proxies        []map[string]any `yaml:"proxies"                   json:"proxies"`
+	ProxyGroups    []map[string]any `yaml:"proxy-groups,omitempty"    json:"proxy-groups,omitempty"`
+	ProxyProviders map[string]any   `yaml:"proxy-providers,omitempty" json:"proxy-providers,omitempty"`
+	RuleProviders  map[string]any   `yaml:"rule-providers,omitempty"  json:"rule-providers,omitempty"`
+	Rules          []string         `yaml:"rules,omitempty"           json:"rules,omitempty"`
 }
 
 func parseClash(body []byte) (*config.Profile, bool) {

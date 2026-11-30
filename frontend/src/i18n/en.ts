@@ -3,9 +3,11 @@ export const en = {
 
   common: {
     copied: 'Copied',
+    copy: 'Copy',
     checking: 'Checking…',
     cancel: 'Cancel',
     save: 'Save',
+    close: 'Close',
     noMatch: 'Nothing matches the filter.',
     inUse: 'In use',
     direct: 'Direct',
@@ -178,6 +180,7 @@ export const en = {
       refresh: 'Refresh now',
       copyLink: 'Copy link',
       openSite: 'Open provider site',
+      showConfig: 'Show config',
       edit: 'Edit…',
       rename: 'Rename…',
       remove: 'Remove',
@@ -191,6 +194,8 @@ export const en = {
     testLatency: 'Test latency',
     sort: { default: 'Original', name: 'Name', delay: 'Latency' },
     auto: 'Auto',
+    details: 'Details',
+    sections: { outbound: 'Outbound', transport: 'Transport', security: 'Security', other: 'Other' },
     autoRetest: 'Re-test servers',
     autoSwitch: 'Switch when faster by',
     autoSwitchPercent: (percent: number) => (percent === 0 ? 'any amount' : `${percent}%`),

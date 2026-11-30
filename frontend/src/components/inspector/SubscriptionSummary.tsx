@@ -11,6 +11,7 @@ import { isServer } from '../../lib/groups'
 import type { Profile } from '../../lib/types'
 import { useApp } from '../../store/app'
 import { Button } from '../Button'
+import { ConfigSheet } from '../ConfigSheet'
 import { ConfirmDialog } from '../ConfirmDialog'
 import { MenuItem } from '../Menu'
 import menu from '../Menu.module.css'
@@ -113,6 +114,7 @@ function SubscriptionMenu({ profile, onRefresh }: { profile: Profile; onRefresh:
   const setNotice = useApp((s) => s.setNotice)
   const [confirming, setConfirming] = useState(false)
   const [editing, setEditing] = useState(false)
+  const [viewing, setViewing] = useState(false)
   const site = profile.webPageUrl ?? profile.supportUrl
   const showError = (err: unknown) => setNotice(errorMessage(err))
 
@@ -135,6 +137,7 @@ function SubscriptionMenu({ profile, onRefresh }: { profile: Profile; onRefresh:
                 {site && <MenuItem onSelect={() => void Browser.OpenURL(site)}>{t.subscription.menu.openSite}</MenuItem>}
               </>
             )}
+            <MenuItem onSelect={() => setViewing(true)}>{t.subscription.menu.showConfig}</MenuItem>
             <MenuItem onSelect={() => setEditing(true)}>
               {profile.local ? t.subscription.menu.rename : t.subscription.menu.edit}
             </MenuItem>
@@ -154,6 +157,7 @@ function SubscriptionMenu({ profile, onRefresh }: { profile: Profile; onRefresh:
         onConfirm={() => void removeProfile(profile.id).catch(showError)}
       />
       {editing && <ProfileSheet profile={profile} onClose={() => setEditing(false)} />}
+      {viewing && <ConfigSheet profile={profile} onClose={() => setViewing(false)} />}
     </>
   )
 }
