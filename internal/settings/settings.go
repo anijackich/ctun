@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net/url"
 	"os"
 	"slices"
 	"strings"
@@ -34,6 +35,15 @@ var (
 	tunStacks = []string{"system", "gvisor", "mixed"}
 	themes    = []string{"", "light", "dark"}
 	trayIcons = []string{TrayIconSignal, TrayIconFlag, TrayIconLogo}
+
+	latencyMethods = []string{LatencyHead, LatencyGet, LatencyTCP, LatencyICMP}
+)
+
+const (
+	LatencyHead = "head"
+	LatencyGet  = "get"
+	LatencyTCP  = "tcp"
+	LatencyICMP = "icmp"
 )
 
 const (
@@ -61,12 +71,42 @@ type Settings struct {
 	PortAuth    bool        `json:"portAuth"`
 	// SystemProxy points the OS proxy at the mixed port in proxy mode. Browsers cannot
 	// authenticate to a system proxy, so it is mutually exclusive with PortAuth.
-	SystemProxy    bool   `json:"systemProxy"`
-	LogLevel       string `json:"logLevel"`
-	TunStack       string `json:"tunStack"`
-	InspectorOpen  bool   `json:"inspectorOpen"`
-	InspectorWidth int    `json:"inspectorWidth"`
-	DNS            DNS    `json:"dns"`
+	SystemProxy    bool    `json:"systemProxy"`
+	LogLevel       string  `json:"logLevel"`
+	TunStack       string  `json:"tunStack"`
+	InspectorOpen  bool    `json:"inspectorOpen"`
+	InspectorWidth int     `json:"inspectorWidth"`
+	DNS            DNS     `json:"dns"`
+	Latency        Latency `json:"latency"`
+	// AutoInterval is how often, in seconds, Auto re-tests its servers while connected; 0 never.
+	AutoInterval int `json:"autoInterval"`
+	// AutoSwitchPercent is how much faster, in percent, a server must be for a scheduled re-test to switch to it.
+	AutoSwitchPercent int  `json:"autoSwitchPercent"`
+	CloseOnSwitch     bool `json:"closeOnSwitch"`
+}
+
+var (
+	autoIntervals      = []int{0, 30, 60, 300, 600, 1800, 3600}
+	autoSwitchPercents = []int{0, 5, 10, 20, 30}
+)
+
+type Latency struct {
+	Method      string `json:"method"`
+	URL         string `json:"url"`
+	TimeoutMs   int    `json:"timeoutMs"`
+	Unified     bool   `json:"unified"`
+	Concurrency int    `json:"concurrency"`
+}
+
+const (
+	minLatencyTimeoutMs   = 500
+	maxLatencyTimeoutMs   = 30000
+	maxLatencyConcurrency = 64
+)
+
+func ValidTestURL(raw string) bool {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
 }
 
 type DNS struct {
@@ -136,15 +176,19 @@ func InvalidNameservers(lines []string) []int {
 
 func Default() Settings {
 	return Settings{
-		TunnelMode:     TunnelTUN,
-		RoutingMode:    RoutingRule,
-		MixedPort:      7890,
-		PortAuth:       true,
-		LogLevel:       "warning",
-		TunStack:       "mixed",
-		InspectorOpen:  true,
-		InspectorWidth: 320,
-		DNS:            DefaultDNS(),
+		TunnelMode:        TunnelTUN,
+		RoutingMode:       RoutingRule,
+		MixedPort:         7890,
+		PortAuth:          true,
+		LogLevel:          "warning",
+		TunStack:          "mixed",
+		InspectorOpen:     true,
+		InspectorWidth:    320,
+		DNS:               DefaultDNS(),
+		Latency:           Latency{Method: LatencyHead, URL: config.DefaultTestURL, TimeoutMs: 5000, Unified: true, Concurrency: 16},
+		AutoInterval:      300,
+		AutoSwitchPercent: 10,
+		CloseOnSwitch:     true,
 	}
 }
 
@@ -173,6 +217,24 @@ func (s Settings) normalize() Settings {
 	}
 	s.InspectorWidth = min(maxInspectorWidth, max(minInspectorWidth, s.InspectorWidth))
 	s.DNS = s.DNS.normalize()
+	if !slices.Contains(latencyMethods, s.Latency.Method) {
+		s.Latency.Method = def.Latency.Method
+	}
+	if s.Latency.URL = strings.TrimSpace(s.Latency.URL); !ValidTestURL(s.Latency.URL) {
+		s.Latency.URL = def.Latency.URL
+	}
+	if s.Latency.TimeoutMs < minLatencyTimeoutMs || s.Latency.TimeoutMs > maxLatencyTimeoutMs {
+		s.Latency.TimeoutMs = def.Latency.TimeoutMs
+	}
+	if !slices.Contains(autoIntervals, s.AutoInterval) {
+		s.AutoInterval = def.AutoInterval
+	}
+	if !slices.Contains(autoSwitchPercents, s.AutoSwitchPercent) {
+		s.AutoSwitchPercent = def.AutoSwitchPercent
+	}
+	if s.Latency.Concurrency < 1 || s.Latency.Concurrency > maxLatencyConcurrency {
+		s.Latency.Concurrency = def.Latency.Concurrency
+	}
 	if s.PortAuth {
 		s.SystemProxy = false
 	}

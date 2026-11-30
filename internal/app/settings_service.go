@@ -16,6 +16,10 @@ type SettingsPatch struct {
 	InspectorOpen  *bool                 `json:"inspectorOpen,omitempty"`
 	InspectorWidth *int                  `json:"inspectorWidth,omitempty"`
 	DNS            *settings.DNS         `json:"dns,omitempty"`
+	Latency        *settings.Latency     `json:"latency,omitempty"`
+	AutoInterval   *int                  `json:"autoInterval,omitempty"`
+	AutoSwitchPct  *int                  `json:"autoSwitchPercent,omitempty"`
+	CloseOnSwitch  *bool                 `json:"closeOnSwitch,omitempty"`
 }
 
 type SettingsService struct {
@@ -86,6 +90,10 @@ func (p SettingsPatch) apply(st *settings.Settings) {
 	set(&st.InspectorOpen, p.InspectorOpen)
 	set(&st.InspectorWidth, p.InspectorWidth)
 	set(&st.DNS, p.DNS)
+	set(&st.Latency, p.Latency)
+	set(&st.AutoInterval, p.AutoInterval)
+	set(&st.AutoSwitchPercent, p.AutoSwitchPct)
+	set(&st.CloseOnSwitch, p.CloseOnSwitch)
 }
 
 func set[T any](dst *T, src *T) {

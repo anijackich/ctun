@@ -11,14 +11,23 @@ export function FormSection({ title, footer, children }: { title: string; footer
   )
 }
 
-export function FormRow({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+interface FormRowProps {
+  label: string
+  hint?: string
+  disabled?: boolean
+  children: ReactNode
+}
+
+export function FormRow({ label, hint, disabled, children }: FormRowProps) {
   return (
-    <div className={styles.row}>
+    <div className={styles.row} data-disabled={disabled || undefined}>
       <div className={styles.label}>
         <span>{label}</span>
         {hint && <span className={styles.hint}>{hint}</span>}
       </div>
-      <div className={styles.control}>{children}</div>
+      <div className={styles.control} inert={disabled}>
+        {children}
+      </div>
     </div>
   )
 }

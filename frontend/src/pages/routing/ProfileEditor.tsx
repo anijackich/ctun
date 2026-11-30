@@ -15,7 +15,7 @@ import { Popover } from 'radix-ui'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '../../components/Button'
 import menu from '../../components/Menu.module.css'
-import { Segmented } from '../../components/Segmented'
+import { Select } from '../../components/Select'
 import { Switch } from '../../components/Switch'
 import { useT } from '../../i18n'
 import { routing as routingApi } from '../../lib/backend'
@@ -162,7 +162,7 @@ export function ProfileEditor({ state }: { state: RoutingProfileState }) {
       </DndContext>
       <div className={styles.final}>
         <span>{t.routingProfile.final}</span>
-        <Segmented
+        <Select
           aria-label={t.routingProfile.final}
           value={draft.final}
           options={FINAL_TARGETS.map((value) => ({ value, label: t.routingProfile.targets[value] }))}

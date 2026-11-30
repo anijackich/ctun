@@ -31,6 +31,17 @@ export interface DnsSettings {
   systemOverride: boolean
 }
 
+export const LATENCY_METHODS = ['head', 'get', 'tcp', 'icmp'] as const
+export type LatencyMethod = (typeof LATENCY_METHODS)[number]
+
+export interface LatencySettings {
+  method: LatencyMethod
+  url: string
+  timeoutMs: number
+  unified: boolean
+  concurrency: number
+}
+
 export const DNS_LISTS = ['nameservers', 'direct', 'servers'] as const
 export type DnsList = (typeof DNS_LISTS)[number]
 
@@ -48,7 +59,17 @@ export interface AppSettings {
   inspectorOpen: boolean
   inspectorWidth: number
   dns: DnsSettings
+  latency: LatencySettings
+  autoInterval: AutoInterval
+  autoSwitchPercent: AutoSwitchPercent
+  closeOnSwitch: boolean
 }
+
+export const AUTO_INTERVALS = [30, 60, 300, 600, 1800, 3600, 0] as const
+export type AutoInterval = (typeof AUTO_INTERVALS)[number]
+
+export const AUTO_SWITCH_PERCENTS = [0, 5, 10, 20, 30] as const
+export type AutoSwitchPercent = (typeof AUTO_SWITCH_PERCENTS)[number]
 
 export type SettingsPatch = Partial<AppSettings>
 
@@ -61,6 +82,7 @@ export type CoreErrorCode =
   | 'helper-missing'
   | 'helper-outdated'
   | 'system-proxy'
+  | 'no-server'
 
 export interface CoreState {
   status: CoreStatus

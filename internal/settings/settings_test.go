@@ -53,7 +53,8 @@ func TestUpdatePersistsAndReloads(t *testing.T) {
 
 func TestInvalidValuesAreNormalized(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
-	raw := `{"tunnelMode":"bogus","routingMode":"x","mixedPort":80,"logLevel":"loud","inspectorWidth":9000,"theme":"sepia"}`
+	raw := `{"tunnelMode":"bogus","routingMode":"x","mixedPort":80,"logLevel":"loud","inspectorWidth":9000,"theme":"sepia",
+		"latency":{"method":"udp","url":"ftp://x","timeoutMs":10,"concurrency":500}}`
 	if err := os.WriteFile(path, []byte(raw), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -66,6 +67,9 @@ func TestInvalidValuesAreNormalized(t *testing.T) {
 	if got.TunnelMode != def.TunnelMode || got.RoutingMode != def.RoutingMode ||
 		got.MixedPort != def.MixedPort || got.LogLevel != def.LogLevel || got.Theme != "" {
 		t.Fatalf("not normalized: %+v", got)
+	}
+	if got.Latency != def.Latency {
+		t.Errorf("latency = %+v, want %+v", got.Latency, def.Latency)
 	}
 	if got.InspectorWidth != maxInspectorWidth {
 		t.Errorf("inspector width = %d, want clamped to %d", got.InspectorWidth, maxInspectorWidth)

@@ -23,8 +23,8 @@ func TestBuildGroupsStaticAndLive(t *testing.T) {
 	if static[0].Nodes[0].Name != "AUTO" || static[0].Nodes[0].Protocol != "" || static[0].Nodes[1].Protocol != "SOCKS5" {
 		t.Fatalf("static nodes = %+v", static[0].Nodes)
 	}
-	if static[1].Now != "Germany 🇩🇪" {
-		t.Errorf("url-test without live data defaults to the first member, got %q", static[1].Now)
+	if static[1].Now != "" {
+		t.Errorf("Auto has no server until connected, got %q", static[1].Now)
 	}
 
 	var live map[string]core.ProxyState
@@ -48,15 +48,15 @@ func TestBuildGroupsStaticAndLive(t *testing.T) {
 	}
 }
 
-func TestBuildGroupsOfflineUsesMeasuredDelays(t *testing.T) {
+func TestBuildGroupsOfflineShowsMeasuredDelays(t *testing.T) {
 	layer, err := profile.Parse([]byte(testSubscription))
 	if err != nil {
 		t.Fatal(err)
 	}
 	groups := buildGroups(layer, nil, nil, map[string]int{"Germany 🇩🇪": 0, "Finland 🇫🇮": 55})
 	auto := groups[1]
-	if auto.Now != "Finland 🇫🇮" {
-		t.Errorf("offline AUTO must pick the fastest measured server, got %q", auto.Now)
+	if auto.Now != "" {
+		t.Errorf("offline Auto must not show a server, got %q", auto.Now)
 	}
 	if d := auto.Nodes[0].Delay; d == nil || *d != 0 {
 		t.Errorf("failed measurement must be reported as 0, got %v", d)

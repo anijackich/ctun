@@ -1,0 +1,28 @@
+.select {
+  position: relative;
+  display: inline-block;
+  font-weight: 400;
+}
+
+.sizer {
+  display: block;
+  height: 22px;
+  padding: 0 24px 0 6px;
+  line-height: 22px;
+  white-space: pre;
+  visibility: hidden;
+}
+
+.select select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 5px;
+  outline: 0;
+  color: var(--text);
+  background: var(--field);
+  box-shadow: var(--shadow-control);
+  font: inherit;
+}

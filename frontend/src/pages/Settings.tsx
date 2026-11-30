@@ -3,14 +3,25 @@ import { useEffect, useState } from 'react'
 import { Button } from '../components/Button'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { FormRow, FormSection } from '../components/Form'
+import { NumberInput } from '../components/NumberInput'
 import { PageHeader } from '../components/PageHeader'
-import { Segmented } from '../components/Segmented'
+import { Select } from '../components/Select'
 import { Switch } from '../components/Switch'
 import { LOCALES, useT, type Locale } from '../i18n'
 import { backend } from '../lib/backend'
-import { LOG_LEVELS, THEMES, TRAY_ICONS, TUN_STACKS, type AppSettings } from '../lib/types'
+import { primaryGroup } from '../lib/groups'
+import {
+  AUTO_INTERVALS,
+  AUTO_SWITCH_PERCENTS,
+  LOG_LEVELS,
+  THEMES,
+  TRAY_ICONS,
+  TUN_STACKS,
+  type AppSettings,
+} from '../lib/types'
 import { useApp } from '../store/app'
 import { DnsSection } from './DnsSection'
+import { LatencySection } from './LatencySection'
 import styles from './Settings.module.css'
 
 const PORT_RANGE = { min: 1024, max: 65535 } as const
@@ -23,6 +34,10 @@ export function Settings() {
   const settings = useApp((s) => s.settings)
   const setLocale = useApp((s) => s.setLocale)
   const updateSettings = useApp((s) => s.updateSettings)
+  const autoActive = useApp((s) => {
+    const groups = s.activeProfileId ? s.groups[s.activeProfileId] : undefined
+    return groups ? primaryGroup(groups)?.now === 'AUTO' : false
+  })
 
   if (!settings) return null
 
@@ -33,7 +48,7 @@ export function Settings() {
         <FormSection title={t.settings.general}>
           <AppVersionRow />
           <FormRow label={t.settings.language}>
-            <Segmented
+            <Select
               aria-label={t.settings.language}
               value={locale}
               options={(Object.keys(LOCALES) as Locale[]).map((value) => ({
@@ -46,7 +61,7 @@ export function Settings() {
           {System.IsMac() && (
             <>
               <FormRow label={t.settings.appearance}>
-                <Segmented
+                <Select
                   aria-label={t.settings.appearance}
                   value={settings.theme}
                   options={THEMES.map((value) => ({ value, label: t.settings.themes[value] }))}
@@ -54,7 +69,7 @@ export function Settings() {
                 />
               </FormRow>
               <FormRow label={t.settings.trayIcon} hint={t.settings.trayIconHint}>
-                <Segmented
+                <Select
                   aria-label={t.settings.trayIcon}
                   value={settings.trayIcon}
                   options={TRAY_ICONS.map((value) => ({ value, label: t.settings.trayIcons[value] }))}
@@ -68,20 +83,32 @@ export function Settings() {
         <FormSection title={t.settings.core}>
           <CoreVersionRow />
           <FormRow label={t.settings.logLevel}>
-            <Segmented
+            <Select
               aria-label={t.settings.logLevel}
               value={settings.logLevel}
               options={asOptions(LOG_LEVELS)}
               onChange={(logLevel) => updateSettings({ logLevel })}
             />
           </FormRow>
+          <FormRow
+            label={t.settings.closeOnSwitch}
+            hint={autoActive ? t.settings.closeOnSwitchAuto : t.settings.closeOnSwitchHint}
+            disabled={autoActive}
+          >
+            <Switch
+              checked={settings.closeOnSwitch}
+              onCheckedChange={(closeOnSwitch) => updateSettings({ closeOnSwitch })}
+              aria-label={t.settings.closeOnSwitch}
+            />
+          </FormRow>
         </FormSection>
 
         <FormSection title={t.settings.proxy} footer={t.settings.proxyFooter}>
           <FormRow label={t.settings.port}>
-            <PortInput
+            <NumberInput
               key={settings.mixedPort}
               value={settings.mixedPort}
+              {...PORT_RANGE}
               onCommit={(mixedPort) => updateSettings({ mixedPort })}
             />
           </FormRow>
@@ -97,7 +124,7 @@ export function Settings() {
 
         <FormSection title={t.settings.tun}>
           <FormRow label={t.settings.stack}>
-            <Segmented
+            <Select
               aria-label={t.settings.stack}
               value={settings.tunStack}
               options={asOptions(TUN_STACKS)}
@@ -107,35 +134,30 @@ export function Settings() {
           <HelperRow />
         </FormSection>
 
+        <FormSection title={t.servers.auto}>
+          <FormRow label={t.servers.autoRetest}>
+            <Select
+              aria-label={t.servers.autoRetest}
+              value={settings.autoInterval}
+              options={AUTO_INTERVALS.map((value) => ({ value, label: t.servers.autoIntervals[value] }))}
+              onChange={(autoInterval) => updateSettings({ autoInterval })}
+            />
+          </FormRow>
+          <FormRow label={t.servers.autoSwitch} hint={t.settings.autoSwitchHint}>
+            <Select
+              aria-label={t.servers.autoSwitch}
+              value={settings.autoSwitchPercent}
+              options={AUTO_SWITCH_PERCENTS.map((value) => ({ value, label: t.servers.autoSwitchPercent(value) }))}
+              onChange={(autoSwitchPercent) => updateSettings({ autoSwitchPercent })}
+            />
+          </FormRow>
+        </FormSection>
+
+        <LatencySection latency={settings.latency} />
+
         <DnsSection dns={settings.dns} />
       </div>
     </>
-  )
-}
-
-function PortInput({ value, onCommit }: { value: number; onCommit: (port: number) => void }) {
-  const [draft, setDraft] = useState(String(value))
-
-  const commit = () => {
-    const port = Number(draft)
-    if (Number.isInteger(port) && port >= PORT_RANGE.min && port <= PORT_RANGE.max) {
-      if (port !== value) onCommit(port)
-    } else {
-      setDraft(String(value))
-    }
-  }
-
-  return (
-    <input
-      type="number"
-      className="mono"
-      min={PORT_RANGE.min}
-      max={PORT_RANGE.max}
-      value={draft}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-    />
   )
 }
 

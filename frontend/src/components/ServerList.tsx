@@ -1,10 +1,17 @@
-import { ArrowUpDown, Check, Sparkles, Zap } from 'lucide-react'
+import { ArrowUpDown, Check, RefreshCw, Sparkles, Zap } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
-import { useDeferredValue, useMemo, useState, type CSSProperties } from 'react'
+import { useDeferredValue, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { useT } from '../i18n'
 import { parseServerName } from '../lib/flag'
 import { isGroupNode, primaryGroup, resolveNode } from '../lib/groups'
-import type { ProxyGroup, ProxyNode } from '../lib/types'
+import {
+  AUTO_INTERVALS,
+  AUTO_SWITCH_PERCENTS,
+  type AutoInterval,
+  type AutoSwitchPercent,
+  type ProxyGroup,
+  type ProxyNode,
+} from '../lib/types'
 import { useStoredState } from '../lib/useStoredState'
 import { useApp } from '../store/app'
 import { Button } from './Button'
@@ -206,11 +213,80 @@ function GroupRow({ node, resolved, selected, pending, disabled, onSelect }: Row
       </span>
       <span className={styles.name}>
         {label}
-        {resolved && <span className={styles.sub}>{parseServerName(resolved.name).title}</span>}
+        {node.name === 'AUTO' ? (
+          <span className={styles.sub}>
+            {resolved && `${parseServerName(resolved.name).title} · `}
+            <AutoIntervalMenu />
+          </span>
+        ) : (
+          resolved && <span className={styles.sub}>{parseServerName(resolved.name).title}</span>
+        )}
       </span>
       <Latency delay={resolved?.delay ?? node.delay} pending={pending} />
-      <SelectedMark selected={selected} />
     </button>
+  )
+}
+
+function AutoIntervalMenu() {
+  const t = useT()
+  const interval = useApp((s) => s.settings?.autoInterval ?? 300)
+  const switchPercent = useApp((s) => s.settings?.autoSwitchPercent ?? 10)
+  const updateSettings = useApp((s) => s.updateSettings)
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild>
+        <span
+          role="button"
+          tabIndex={0}
+          className={styles.interval}
+          title={t.servers.autoRetest}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <RefreshCw size={9} strokeWidth={2.6} />
+          {t.servers.autoIntervals[interval]}
+        </span>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content className={menu.content} align="start" sideOffset={4}>
+          <DropdownMenu.Label className={menu.label}>{t.servers.autoRetest}</DropdownMenu.Label>
+          <DropdownMenu.RadioGroup
+            value={String(interval)}
+            onValueChange={(v) => updateSettings({ autoInterval: Number(v) as AutoInterval })}
+          >
+            {AUTO_INTERVALS.map((seconds) => (
+              <RadioItem key={seconds} value={String(seconds)}>
+                {t.servers.autoIntervals[seconds]}
+              </RadioItem>
+            ))}
+          </DropdownMenu.RadioGroup>
+          <DropdownMenu.Separator className={menu.separator} />
+          <DropdownMenu.Label className={menu.label}>{t.servers.autoSwitch}</DropdownMenu.Label>
+          <DropdownMenu.RadioGroup
+            value={String(switchPercent)}
+            onValueChange={(v) => updateSettings({ autoSwitchPercent: Number(v) as AutoSwitchPercent })}
+          >
+            {AUTO_SWITCH_PERCENTS.map((percent) => (
+              <RadioItem key={percent} value={String(percent)}>
+                {t.servers.autoSwitchPercent(percent)}
+              </RadioItem>
+            ))}
+          </DropdownMenu.RadioGroup>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  )
+}
+
+function RadioItem({ value, children }: { value: string; children: ReactNode }) {
+  return (
+    <DropdownMenu.RadioItem value={value} className={menu.item}>
+      <span className={menu.check}>
+        <DropdownMenu.ItemIndicator>
+          <Check size={13} strokeWidth={3} />
+        </DropdownMenu.ItemIndicator>
+      </span>
+      {children}
+    </DropdownMenu.RadioItem>
   )
 }
 
@@ -231,15 +307,6 @@ function ServerRow({ node, index, selected, pending, disabled, onSelect }: RowPr
         <Protocol value={node.protocol} className={styles.sub} />
       </span>
       <Latency delay={node.delay} pending={pending} />
-      <SelectedMark selected={selected} />
     </button>
-  )
-}
-
-function SelectedMark({ selected }: { selected: boolean }) {
-  return (
-    <span className={styles.mark} data-on={selected || undefined}>
-      <Check size={11} strokeWidth={3.4} />
-    </span>
   )
 }

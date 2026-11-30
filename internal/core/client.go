@@ -9,7 +9,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"strconv"
 	"time"
 )
 
@@ -127,15 +126,6 @@ func (c *Client) Proxies(ctx context.Context) (map[string]ProxyState, error) {
 
 func (c *Client) SelectProxy(ctx context.Context, group, name string) error {
 	return c.do(ctx, http.MethodPut, "/proxies/"+url.PathEscape(group), map[string]string{"name": name}, nil)
-}
-
-func (c *Client) ProxyDelay(ctx context.Context, name, testURL string, timeout time.Duration) (int, error) {
-	query := url.Values{"url": {testURL}, "timeout": {strconv.Itoa(int(timeout.Milliseconds()))}}
-	var resp struct {
-		Delay int `json:"delay"`
-	}
-	err := c.do(ctx, http.MethodGet, "/proxies/"+url.PathEscape(name)+"/delay?"+query.Encode(), nil, &resp)
-	return resp.Delay, err
 }
 
 func (c *Client) Reload(ctx context.Context, path string) error {

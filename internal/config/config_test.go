@@ -5,6 +5,7 @@ import (
 	"flag"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -223,5 +224,15 @@ func TestRulesPlaceSubscriptionRules(t *testing.T) {
 		if strings.Join(list.Rules, "\n") != strings.Join(tc.want, "\n") || list.Own != tc.own {
 			t.Errorf("at %d: rules %v, own %v", tc.at, list.Rules, list.Own)
 		}
+	}
+}
+
+func TestFirstOfMovesThePickedServerFirst(t *testing.T) {
+	names := []string{"a", "b", "c"}
+	if got := firstOf(names, "c"); !slices.Equal(got, []string{"c", "a", "b"}) {
+		t.Errorf("got %v", got)
+	}
+	if got := firstOf(names, "missing"); !slices.Equal(got, names) {
+		t.Errorf("unknown pick changed the order: %v", got)
 	}
 }

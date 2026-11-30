@@ -3,7 +3,10 @@ package latency
 import (
 	"context"
 	"fmt"
+	"io"
 	"net"
+	"net/http"
+	"net/netip"
 	"net/url"
 	"strings"
 	"sync"
@@ -18,15 +21,15 @@ import (
 	"ctun/internal/config"
 )
 
-const (
-	Timeout     = 5 * time.Second
-	Concurrency = 16
-)
-
 type Tester func(ctx context.Context, name string) (int, error)
 
-func Run(ctx context.Context, names []string, test Tester, report func(name string, delay int)) {
-	sem := make(chan struct{}, Concurrency)
+type Limits struct {
+	Timeout     time.Duration
+	Concurrency int
+}
+
+func Run(ctx context.Context, names []string, test Tester, limits Limits, report func(name string, delay int)) {
+	sem := make(chan struct{}, max(1, limits.Concurrency))
 	var wg sync.WaitGroup
 	for _, name := range names {
 		select {
@@ -37,7 +40,7 @@ func Run(ctx context.Context, names []string, test Tester, report func(name stri
 		wg.Add(1)
 		go func() {
 			defer func() { <-sem; wg.Done() }()
-			testCtx, cancel := context.WithTimeout(ctx, Timeout)
+			testCtx, cancel := context.WithTimeout(ctx, limits.Timeout)
 			defer cancel()
 			delay, err := test(testCtx, name)
 			if err != nil {
@@ -114,7 +117,25 @@ func physicalInterface() string {
 	return ""
 }
 
-func Direct(proxies []map[string]any, nameservers []string) Tester {
+const maxDrainBytes = 64 << 10
+
+type Method string
+
+const (
+	Head Method = "head"
+	Get  Method = "get"
+	TCP  Method = "tcp"
+	ICMP Method = "icmp"
+)
+
+type Probe struct {
+	Method Method
+	URL    string
+	// Unified times a second request on the already open connection, leaving out the handshakes.
+	Unified bool
+}
+
+func Direct(proxies []map[string]any, nameservers []string, probe Probe) Tester {
 	useServerDNS(nameservers)
 	bindPhysical()
 	outbounds := make(map[string]C.Proxy, len(proxies))
@@ -129,10 +150,103 @@ func Direct(proxies []map[string]any, nameservers []string) Tester {
 		if !ok {
 			return 0, fmt.Errorf("latency: no proxy %q", name)
 		}
-		delay, err := p.URLTest(ctx, config.TestURL, nil)
+		var (
+			elapsed time.Duration
+			err     error
+		)
+		switch probe.Method {
+		case TCP:
+			elapsed, err = tcpDelay(ctx, p.Addr())
+		case ICMP:
+			elapsed, err = icmpDelay(ctx, p.Addr())
+		case Get:
+			elapsed, err = requestDelay(ctx, p, http.MethodGet, probe)
+		default:
+			elapsed, err = requestDelay(ctx, p, http.MethodHead, probe)
+		}
 		if err != nil {
 			return 0, fmt.Errorf("latency: %s: %w", name, err)
 		}
-		return int(delay), nil
+		return max(1, int(elapsed.Milliseconds())), nil
 	}
+}
+
+func requestDelay(ctx context.Context, p C.Proxy, method string, probe Probe) (time.Duration, error) {
+	u, err := url.Parse(probe.URL)
+	if err != nil {
+		return 0, fmt.Errorf("test url: %w", err)
+	}
+	port := u.Port()
+	if port == "" {
+		port = map[string]string{"http": "80", "https": "443"}[u.Scheme]
+	}
+	var target C.Metadata
+	if err := target.SetRemoteAddress(net.JoinHostPort(u.Hostname(), port)); err != nil {
+		return 0, fmt.Errorf("test url: %w", err)
+	}
+	start := time.Now()
+	conn, err := p.DialContext(ctx, &target)
+	if err != nil {
+		return 0, fmt.Errorf("connect: %w", err)
+	}
+	defer conn.Close()
+	transport := &http.Transport{
+		DialContext: func(context.Context, string, string) (net.Conn, error) { return conn, nil },
+	}
+	defer transport.CloseIdleConnections()
+	client := http.Client{
+		Transport:     transport,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
+	send := func() error {
+		req, err := http.NewRequestWithContext(ctx, method, probe.URL, nil)
+		if err != nil {
+			return fmt.Errorf("test url: %w", err)
+		}
+		resp, err := client.Do(req)
+		if err != nil {
+			return fmt.Errorf("request: %w", err)
+		}
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxDrainBytes))
+		_ = resp.Body.Close()
+		return nil
+	}
+	if err := send(); err != nil {
+		return 0, err
+	}
+	elapsed := time.Since(start)
+	if probe.Unified {
+		again := time.Now()
+		if send() == nil {
+			elapsed = time.Since(again)
+		}
+	}
+	return elapsed, nil
+}
+
+func resolveServer(ctx context.Context, addr string) (netip.Addr, string, error) {
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil {
+		return netip.Addr{}, "", fmt.Errorf("server address: %w", err)
+	}
+	ip, err := resolver.ResolveIPWithResolver(ctx, host, resolver.ProxyServerHostResolver)
+	if err != nil {
+		return netip.Addr{}, "", fmt.Errorf("resolve %s: %w", host, err)
+	}
+	return ip, port, nil
+}
+
+func tcpDelay(ctx context.Context, addr string) (time.Duration, error) {
+	ip, port, err := resolveServer(ctx, addr)
+	if err != nil {
+		return 0, err
+	}
+	start := time.Now()
+	conn, err := dialer.DialContext(ctx, "tcp", net.JoinHostPort(ip.String(), port))
+	if err != nil {
+		return 0, fmt.Errorf("connect: %w", err)
+	}
+	elapsed := time.Since(start)
+	_ = conn.Close()
+	return elapsed, nil
 }

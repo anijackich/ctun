@@ -3,6 +3,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"slices"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -33,6 +34,8 @@ type Options struct {
 
 	TUN *TUN
 	DNS DNS
+
+	AutoServer string
 }
 
 type DNS struct {
@@ -127,6 +130,13 @@ func Build(opts Options) ([]byte, error) {
 		doc.Proxies = p.Proxies
 		doc.ProxyProviders = p.ProxyProviders
 		doc.ProxyGroups, _, _ = ownRouting(p)
+		if servers := AutoServers(p); servers != nil {
+			for _, g := range doc.ProxyGroups {
+				if g["name"] == AutoGroup {
+					g["type"], g["proxies"] = "select", firstOf(servers, opts.AutoServer)
+				}
+			}
+		}
 		r := Rules(p, opts.Routing)
 		doc.Rules, doc.RuleProviders = r.Rules, r.Providers
 	}
@@ -199,4 +209,12 @@ func applyTUN(doc *document, opts *TUN) {
 			"QUIC": {Ports: []string{"443", "8443"}},
 		},
 	}
+}
+
+func firstOf(names []string, first string) []string {
+	i := slices.Index(names, first)
+	if i <= 0 {
+		return names
+	}
+	return slices.Concat([]string{first}, names[:i], names[i+1:])
 }

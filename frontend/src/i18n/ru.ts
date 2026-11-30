@@ -9,6 +9,7 @@ export const ru: Messages = {
   units: { bytes: ['Б', 'КБ', 'МБ', 'ГБ', 'ТБ'], perSecond: '/с', ms: 'мс' },
 
   common: {
+    copied: 'Скопировано',
     checking: 'Проверка…',
     cancel: 'Отменить',
     save: 'Сохранить',
@@ -51,6 +52,8 @@ export const ru: Messages = {
     exitNode: 'Выходной узел',
     proxyAddress: 'Прокси',
     exitIp: 'Выходной IP',
+    exitLocation: 'Местоположение',
+    copyIp: 'Скопировать IP',
     exitLookup: 'определение…',
     copyProxy: 'Скопировать адрес прокси с паролем',
     latency: 'Задержка',
@@ -203,6 +206,10 @@ export const ru: Messages = {
     testLatency: 'Проверить задержку',
     sort: { default: 'Как в подписке', name: 'Имя', delay: 'Задержка' },
     auto: 'Авто',
+    autoRetest: 'Перепроверять серверы',
+    autoSwitch: 'Переключать, если быстрее на',
+    autoSwitchPercent: (percent: number) => (percent === 0 ? 'любую величину' : `${percent}%`),
+    autoIntervals: { 30: '30 с', 60: '1 мин', 300: '5 мин', 600: '10 мин', 1800: '30 мин', 3600: '1 ч', 0: 'никогда' },
     timeout: 'н/д',
     untested: '—',
   },
@@ -272,6 +279,10 @@ export const ru: Messages = {
     coreHint: 'встроенное ядро',
     coreMissing: 'не найдено',
     logLevel: 'Уровень журнала',
+    closeOnSwitch: 'Закрывать соединения при смене сервера',
+    closeOnSwitchHint: 'иначе открытые соединения остаются на прежнем сервере',
+    closeOnSwitchAuto: 'Авто не закрывает соединения',
+    autoSwitchHint: 'для перепроверки по таймеру; ручная проверка всегда выбирает самый быстрый',
     proxy: 'Прокси',
     proxyFooter:
       'Без пароля любое приложение на компьютере может подключиться к порту и узнать ваш выходной IP.',
@@ -296,6 +307,25 @@ export const ru: Messages = {
     uninstall: 'Удалить',
     installing: 'Ожидание пароля…',
     installHelper: 'Повторить',
+    latency: {
+      title: 'Задержка',
+      method: 'Способ',
+      methods: { head: 'HEAD', get: 'GET', tcp: 'TCP', icmp: 'ICMP' },
+      methodHints: {
+        head: 'запрос через сервер (только заголовки)',
+        get: 'запрос через сервер',
+        tcp: 'соединение с портом сервера',
+        icmp: 'ping до сервера',
+      },
+      url: 'Адрес проверки',
+      urlHint: 'для запросов через сервер',
+      unified: 'Повторный запрос',
+      unifiedHint: 'время второго запроса по открытому соединению',
+      timeout: 'Таймаут',
+      ms: 'мс',
+      concurrency: 'Параллельность',
+      concurrencyHint: 'сколько серверов проверяется одновременно',
+    },
   },
 
   errors: {
@@ -307,6 +337,7 @@ export const ru: Messages = {
     'helper-missing': 'Для TUN нужен системный помощник. Установка выполняется один раз.',
     'helper-outdated': 'Системный помощник устарел и требует переустановки.',
     'system-proxy': 'Не удалось изменить системный прокси. Подробности — при наведении.',
+    'no-server': 'Ни один сервер не ответил на проверку задержки. Проверьте сеть или выберите сервер вручную.',
   },
 
   relative: { justNow: 'только что' },

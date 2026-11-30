@@ -11,15 +11,13 @@ import (
 
 const latencyBudget = 2 * time.Minute
 
-// TestLatency measures every server of a group and streams each result as an event. It goes
-// through the core when it runs this subscription (the app's own traffic may be tunnelled
-// then), otherwise directly, so no connection is needed.
 func (s *ProfileService) TestLatency(id, group string) ([]GroupView, error) {
 	layer, err := s.store.Layer(id)
 	if err != nil {
 		return nil, err
 	}
-	s.measure(id, layer, groupServers(layer, group))
+	s.measure(context.Background(), id, layer, groupServers(layer, group))
+	s.autoAfterManualTest(id, layer)
 	return s.Groups(id)
 }
 
@@ -41,21 +39,23 @@ func (s *ProfileService) testActive() {
 		return
 	}
 	slog.Info("testing the active server", "server", server.Name)
-	s.measure(id, layer, []string{server.Name})
+	s.measure(context.Background(), id, layer, []string{server.Name})
 }
 
-func (s *ProfileService) measure(id string, layer *config.Profile, names []string) {
-	var test latency.Tester
-	if client, _ := s.core.running(); client != nil && id == s.store.ActiveID() {
-		test = func(ctx context.Context, name string) (int, error) {
-			return client.ProxyDelay(ctx, name, config.TestURL, latency.Timeout)
-		}
-	} else {
-		test = latency.Direct(layer.Proxies, s.core.settings.Get().DNS.Servers)
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), latencyBudget)
+func (s *ProfileService) measure(ctx context.Context, id string, layer *config.Profile, names []string) {
+	opts := s.core.settings.Get()
+	test := latency.Direct(layer.Proxies, opts.DNS.Servers, latency.Probe{
+		Method:  latency.Method(opts.Latency.Method),
+		URL:     opts.Latency.URL,
+		Unified: opts.Latency.Unified,
+	})
+	ctx, cancel := context.WithTimeout(ctx, latencyBudget)
 	defer cancel()
-	latency.Run(ctx, names, test, func(name string, delay int) {
+	limits := latency.Limits{
+		Timeout:     time.Duration(opts.Latency.TimeoutMs) * time.Millisecond,
+		Concurrency: opts.Latency.Concurrency,
+	}
+	latency.Run(ctx, names, test, limits, func(name string, delay int) {
 		s.delaysMu.Lock()
 		if s.delays[id] == nil {
 			s.delays[id] = map[string]int{}

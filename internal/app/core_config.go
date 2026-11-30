@@ -86,6 +86,7 @@ func (s *CoreService) buildConfig(opts settings.Settings, creds runtimeCreds) ([
 			Servers:     opts.DNS.Servers,
 			ViaProxy:    opts.DNS.ViaProxy,
 		},
+		AutoServer: s.autoServer(id),
 	}
 	if creds.password != "" {
 		cfgOpts.Auth = &config.Credentials{User: proxyUser, Password: creds.password}

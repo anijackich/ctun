@@ -2,6 +2,7 @@ export const en = {
   units: { bytes: ['B', 'KB', 'MB', 'GB', 'TB'], perSecond: '/s', ms: 'ms' },
 
   common: {
+    copied: 'Copied',
     checking: 'Checking…',
     cancel: 'Cancel',
     save: 'Save',
@@ -44,6 +45,8 @@ export const en = {
     exitNode: 'Exit node',
     proxyAddress: 'Proxy',
     exitIp: 'Exit IP',
+    exitLocation: 'Exit location',
+    copyIp: 'Copy IP',
     exitLookup: 'checking…',
     copyProxy: 'Copy proxy URL with password',
     latency: 'Latency',
@@ -196,6 +199,10 @@ export const en = {
     testLatency: 'Test latency',
     sort: { default: 'Original', name: 'Name', delay: 'Latency' },
     auto: 'Auto',
+    autoRetest: 'Re-test servers',
+    autoSwitch: 'Switch when faster by',
+    autoSwitchPercent: (percent: number) => (percent === 0 ? 'any amount' : `${percent}%`),
+    autoIntervals: { 30: '30 s', 60: '1 min', 300: '5 min', 600: '10 min', 1800: '30 min', 3600: '1 h', 0: 'never' },
     timeout: 'n/a',
     untested: '—',
   },
@@ -265,6 +272,10 @@ export const en = {
     coreHint: 'bundled core',
     coreMissing: 'not found',
     logLevel: 'Log level',
+    closeOnSwitch: 'Close connections on server switch',
+    closeOnSwitchHint: 'otherwise open connections stay on the previous server',
+    closeOnSwitchAuto: 'Auto never closes connections',
+    autoSwitchHint: 'for scheduled re-tests, a manual test always picks the fastest',
     proxy: 'Proxy',
     proxyFooter:
       'Without a password, any app on this computer can use the port and learn your exit IP.',
@@ -289,6 +300,25 @@ export const en = {
     uninstall: 'Remove',
     installing: 'Waiting for password…',
     installHelper: 'Try again',
+    latency: {
+      title: 'Ping',
+      method: 'Method',
+      methods: { head: 'HEAD', get: 'GET', tcp: 'TCP', icmp: 'ICMP' },
+      methodHints: {
+        head: 'a request through the server (headers only)',
+        get: 'a request through the server',
+        tcp: 'connection to the server port',
+        icmp: 'ping to the server',
+      },
+      url: 'Test URL',
+      urlHint: 'for requests through the server',
+      unified: 'Repeat request',
+      unifiedHint: 'time of a second request over the open connection',
+      timeout: 'Timeout',
+      ms: 'ms',
+      concurrency: 'Concurrency',
+      concurrencyHint: 'servers tested at once in parallel',
+    },
   },
 
   errors: {
@@ -300,6 +330,7 @@ export const en = {
     'helper-missing': 'TUN needs the system helper, installed once with your administrator password.',
     'helper-outdated': 'The system helper is outdated and needs a reinstall.',
     'system-proxy': 'Could not change the system proxy. Hover for details.',
+    'no-server': 'No server answered the latency test. Check your network or pick a server by hand.',
   },
 
   relative: { justNow: 'just now' },

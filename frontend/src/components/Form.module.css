@@ -70,3 +70,15 @@
   box-shadow: var(--shadow-control);
   text-align: right;
 }
+
+.control input[type='number'] {
+  width: 72px;
+}
+
+.row[data-disabled] > * {
+  opacity: 0.4;
+}
+
+.row[data-disabled] .control {
+  pointer-events: none;
+}
