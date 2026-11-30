@@ -134,14 +134,14 @@ func dedupeNames(proxies []map[string]any) {
 
 func Describe(proxy map[string]any) string {
 	parts := []string{strings.ToUpper(str(proxy["type"]))}
+	if network := str(proxy["network"]); network != "" && network != "tcp" {
+		parts = append(parts, network)
+	}
 	switch {
 	case proxy["reality-opts"] != nil:
 		parts = append(parts, "Reality")
 	case proxy["tls"] == true:
 		parts = append(parts, "TLS")
-	}
-	if network := str(proxy["network"]); network != "" && network != "tcp" {
-		parts = append(parts, network)
 	}
 	return strings.Join(parts, " · ")
 }
