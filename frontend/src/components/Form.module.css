@@ -71,6 +71,10 @@
   text-align: right;
 }
 
+.control input[type='number'] {
+  width: 72px;
+}
+
 .row[data-disabled] > * {
   opacity: 0.4;
 }

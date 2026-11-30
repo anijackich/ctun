@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { FormRow, FormSection } from '../components/Form'
 import { NumberInput } from '../components/NumberInput'
-import { Segmented } from '../components/Segmented'
+import { Select } from '../components/Select'
 import { Switch } from '../components/Switch'
 import { useT } from '../i18n'
 import { LATENCY_METHODS, type LatencySettings } from '../lib/types'
@@ -22,7 +22,7 @@ export function LatencySection({ latency }: { latency: LatencySettings }) {
   return (
     <FormSection title={l.title}>
       <FormRow label={l.method} hint={l.methodHints[latency.method]}>
-        <Segmented
+        <Select
           aria-label={l.method}
           value={latency.method}
           options={LATENCY_METHODS.map((value) => ({ value, label: l.methods[value] }))}

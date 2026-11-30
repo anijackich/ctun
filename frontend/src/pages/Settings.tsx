@@ -5,7 +5,6 @@ import { ConfirmDialog } from '../components/ConfirmDialog'
 import { FormRow, FormSection } from '../components/Form'
 import { NumberInput } from '../components/NumberInput'
 import { PageHeader } from '../components/PageHeader'
-import { Segmented } from '../components/Segmented'
 import { Select } from '../components/Select'
 import { Switch } from '../components/Switch'
 import { LOCALES, useT, type Locale } from '../i18n'
@@ -49,7 +48,7 @@ export function Settings() {
         <FormSection title={t.settings.general}>
           <AppVersionRow />
           <FormRow label={t.settings.language}>
-            <Segmented
+            <Select
               aria-label={t.settings.language}
               value={locale}
               options={(Object.keys(LOCALES) as Locale[]).map((value) => ({
@@ -62,7 +61,7 @@ export function Settings() {
           {System.IsMac() && (
             <>
               <FormRow label={t.settings.appearance}>
-                <Segmented
+                <Select
                   aria-label={t.settings.appearance}
                   value={settings.theme}
                   options={THEMES.map((value) => ({ value, label: t.settings.themes[value] }))}
@@ -70,7 +69,7 @@ export function Settings() {
                 />
               </FormRow>
               <FormRow label={t.settings.trayIcon} hint={t.settings.trayIconHint}>
-                <Segmented
+                <Select
                   aria-label={t.settings.trayIcon}
                   value={settings.trayIcon}
                   options={TRAY_ICONS.map((value) => ({ value, label: t.settings.trayIcons[value] }))}
@@ -84,7 +83,7 @@ export function Settings() {
         <FormSection title={t.settings.core}>
           <CoreVersionRow />
           <FormRow label={t.settings.logLevel}>
-            <Segmented
+            <Select
               aria-label={t.settings.logLevel}
               value={settings.logLevel}
               options={asOptions(LOG_LEVELS)}
@@ -125,7 +124,7 @@ export function Settings() {
 
         <FormSection title={t.settings.tun}>
           <FormRow label={t.settings.stack}>
-            <Segmented
+            <Select
               aria-label={t.settings.stack}
               value={settings.tunStack}
               options={asOptions(TUN_STACKS)}

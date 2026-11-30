@@ -4,7 +4,3 @@
   gap: 6px;
   color: var(--text-secondary);
 }
-
-.unit input[type='number'] {
-  width: 72px;
-}
