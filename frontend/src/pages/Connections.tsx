@@ -105,7 +105,7 @@ export function Connections() {
       {visible.length === 0 ? (
         <PageEmpty>{empty}</PageEmpty>
       ) : (
-        <div className={styles.table}>
+        <div className={`${styles.table} enter`}>
           <div className={`${styles.row} ${styles.head}`}>
             <span>
               {t.connections.columns.destination}

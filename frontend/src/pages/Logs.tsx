@@ -153,7 +153,7 @@ export function Logs() {
           <Trash2 size={15} />
         </Button>
       </PageHeader>
-      <div className={styles.body}>
+      <div className={`${styles.body} enter`}>
         {visible.length === 0 ? (
           <PageEmpty>{lines.length === 0 ? t.logs.empty : t.common.noMatch}</PageEmpty>
         ) : (

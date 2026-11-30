@@ -28,7 +28,7 @@ export function Routing() {
         />
       </PageHeader>
       {tab === 'profile' ? (
-        <div className={styles.content}>
+        <div className={`${styles.content} enter`}>
           <RoutingProfiles />
         </div>
       ) : (

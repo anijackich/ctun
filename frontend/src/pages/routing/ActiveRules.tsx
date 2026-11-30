@@ -47,7 +47,7 @@ export function ActiveRules({ query }: { query: string }) {
   if (!data) return <PageEmpty />
   if (data.rules.length === 0) return <PageEmpty>{t.routing.empty}</PageEmpty>
   return (
-    <div className={styles.content}>
+    <div className={`${styles.content} enter`}>
           <ModeNotice />
           {!data.live && <p className={styles.notice}>{t.routing.offline}</p>}
           {data.ruleSets.length > 0 && <RuleSets sets={data.ruleSets} live={data.live} onUpdated={reload} />}
