@@ -1,0 +1,11 @@
+enhancement:
+  - head-branch: ['^feature/', '^feat/']
+
+bug:
+  - head-branch: ['^bugfix/', '^fix/', '^hotfix/']
+
+documentation:
+  - head-branch: ['^docs/']
+
+chore:
+  - head-branch: ['^chore/']
