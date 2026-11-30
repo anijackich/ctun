@@ -5,6 +5,7 @@ import { useT } from '../i18n'
 import { parseServerName } from '../lib/flag'
 import { isGroupNode, primaryGroup, resolveNode } from '../lib/groups'
 import type { ProxyGroup, ProxyNode } from '../lib/types'
+import { useStoredState } from '../lib/useStoredState'
 import { useApp } from '../store/app'
 import { Button } from './Button'
 import { Latency } from './Latency'
@@ -16,6 +17,7 @@ import styles from './ServerList.module.css'
 
 const SORT_MODES = ['default', 'name', 'delay'] as const
 type SortMode = (typeof SORT_MODES)[number]
+const isSortMode = (value: unknown): value is SortMode => SORT_MODES.includes(value as SortMode)
 const STAGGER_MS = 16
 const STAGGER_LIMIT = 24
 const NO_GROUPS: ProxyGroup[] = []
@@ -31,7 +33,7 @@ export function ServerList({ profileId }: { profileId: string }) {
   const [groupName, setGroupName] = useState<string>()
   const group = groups.find((g) => g.name === groupName) ?? primaryGroup(groups)
   const [query, setQuery] = useState('')
-  const [sort, setSort] = useState<SortMode>('default')
+  const [sort, setSort] = useStoredState<SortMode>('ctun.servers.sort', 'default', isSortMode)
   const deferredQuery = useDeferredValue(query.trim().toLowerCase())
 
   if (!group) return null
