@@ -142,6 +142,8 @@ export interface NewProfile {
   updateIntervalHours: number
 }
 
+export type ServerParams = { [key: string]: unknown }
+
 export interface ProxyNode {
   name: string
   protocol: string

@@ -119,3 +119,85 @@
   color: var(--red);
   overflow-wrap: anywhere;
 }
+
+.sheet[data-wide] {
+  width: min(720px, calc(100vw - 40px));
+}
+
+.sheet[data-wide] .field {
+  grid-template-columns: 170px minmax(0, 1fr);
+}
+
+.sheet[data-wide] .body {
+  max-height: min(64vh, 600px);
+  overflow-y: auto;
+}
+
+.plain {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sectionTitle {
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.key {
+  color: var(--text-secondary);
+}
+
+.field > :nth-child(2) {
+  justify-self: end;
+}
+
+.text {
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.code {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.extra {
+  margin-right: auto;
+}
+
+.code[data-highlighted] {
+  color: var(--code-punctuation);
+}
+
+.jsonKey {
+  color: var(--code-key);
+}
+
+.jsonString {
+  color: var(--code-string);
+}
+
+.jsonNumber {
+  color: var(--code-number);
+}
+
+.jsonLiteral {
+  color: var(--code-literal);
+}

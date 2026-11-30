@@ -7,16 +7,19 @@ import styles from './Sheet.module.css'
 
 interface SheetFormProps {
   title: string
-  submit: string
+  submit?: string
   pendingLabel?: string
-  canSubmit: boolean
+  canSubmit?: boolean
   hint?: ReactNode
-  onSubmit: () => Promise<void>
+  wide?: boolean
+  bare?: boolean
+  extra?: ReactNode
+  onSubmit?: () => Promise<void>
   onClose: () => void
   children: ReactNode
 }
 
-export function SheetForm({ title, submit, pendingLabel, canSubmit, hint, onSubmit, onClose, children }: SheetFormProps) {
+export function SheetForm({ title, submit, pendingLabel, canSubmit, hint, wide, bare, extra, onSubmit, onClose, children }: SheetFormProps) {
   const t = useT()
   const [open, setOpen] = useState(true)
   const [pending, setPending] = useState(false)
@@ -24,7 +27,7 @@ export function SheetForm({ title, submit, pendingLabel, canSubmit, hint, onSubm
 
   const send = async (e: FormEvent) => {
     e.preventDefault()
-    if (!canSubmit || pending) return
+    if (!onSubmit || !canSubmit || pending) return
     setPending(true)
     setError(undefined)
     try {
@@ -42,14 +45,17 @@ export function SheetForm({ title, submit, pendingLabel, canSubmit, hint, onSubm
         <Dialog.Overlay className={styles.overlay} />
         <Dialog.Content
           className={styles.sheet}
+          data-wide={wide || undefined}
           aria-describedby={undefined}
           onAnimationEnd={(e) => !open && e.target === e.currentTarget && onClose()}
         >
           <form onSubmit={(e) => void send(e)}>
             <Dialog.Title className={styles.title}>{title}</Dialog.Title>
-            <fieldset className={styles.fields} disabled={pending}>
-              {children}
-            </fieldset>
+            <div className={styles.body}>
+              <fieldset className={bare ? styles.plain : styles.fields} disabled={pending}>
+                {children}
+              </fieldset>
+            </div>
             {error ? (
               <p className={styles.error} role="alert">
                 {error}
@@ -58,12 +64,21 @@ export function SheetForm({ title, submit, pendingLabel, canSubmit, hint, onSubm
               hint && <p className={styles.hint}>{hint}</p>
             )}
             <div className={styles.actions}>
-              <Dialog.Close asChild>
-                <Button disabled={pending}>{t.common.cancel}</Button>
-              </Dialog.Close>
-              <Button variant="primary" type="submit" disabled={!canSubmit || pending}>
-                {pending && pendingLabel ? pendingLabel : submit}
-              </Button>
+              {extra && <span className={styles.extra}>{extra}</span>}
+              {onSubmit ? (
+                <>
+                  <Dialog.Close asChild>
+                    <Button disabled={pending}>{t.common.cancel}</Button>
+                  </Dialog.Close>
+                  <Button variant="primary" type="submit" disabled={!canSubmit || pending}>
+                    {pending && pendingLabel ? pendingLabel : submit}
+                  </Button>
+                </>
+              ) : (
+                <Dialog.Close asChild>
+                  <Button variant="primary">{t.common.close}</Button>
+                </Dialog.Close>
+              )}
             </div>
           </form>
         </Dialog.Content>

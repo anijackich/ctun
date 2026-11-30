@@ -10,9 +10,11 @@ export const ru: Messages = {
 
   common: {
     copied: 'Скопировано',
+    copy: 'Скопировать',
     checking: 'Проверка…',
     cancel: 'Отменить',
     save: 'Сохранить',
+    close: 'Закрыть',
     noMatch: 'Нет совпадений.',
     inUse: 'Используется',
     direct: 'Напрямую',
@@ -185,6 +187,7 @@ export const ru: Messages = {
       refresh: 'Обновить сейчас',
       copyLink: 'Копировать ссылку',
       openSite: 'Открыть сайт провайдера',
+      showConfig: 'Показать конфиг',
       edit: 'Изменить…',
       rename: 'Переименовать…',
       remove: 'Удалить',
@@ -198,6 +201,8 @@ export const ru: Messages = {
     testLatency: 'Проверить задержку',
     sort: { default: 'Как в подписке', name: 'Имя', delay: 'Задержка' },
     auto: 'Авто',
+    details: 'Параметры',
+    sections: { outbound: 'Подключение', transport: 'Транспорт', security: 'Безопасность', other: 'Прочее' },
     autoRetest: 'Перепроверять серверы',
     autoSwitch: 'Переключать, если быстрее на',
     autoSwitchPercent: (percent: number) => (percent === 0 ? 'любую величину' : `${percent}%`),

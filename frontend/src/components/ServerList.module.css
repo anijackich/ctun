@@ -151,3 +151,7 @@
     transform: rotate(360deg);
   }
 }
+
+.contextMenu {
+  min-width: 0;
+}

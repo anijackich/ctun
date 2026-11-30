@@ -9,26 +9,44 @@
   transition: background-color 0.2s var(--ease-out);
 }
 
-.text:hover,
-.text[data-copied] {
+.text:hover {
   background: var(--fill);
-}
-
-.text > span {
-  grid-area: 1 / 1;
-  text-align: center;
-  transition: opacity 0.2s var(--ease-out);
 }
 
 .copied {
   font-family: var(--font);
 }
 
-.copied,
-.text[data-copied] .value {
-  opacity: 0;
+.swap {
+  display: inline-grid;
 }
 
-.text[data-copied] .copied {
+.swap > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.25s var(--ease-out),
+    transform 0.35s var(--ease-out);
+}
+
+.swap > span:last-child,
+.swap[data-copied] > span:first-child {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.swap > span:last-child {
+  transform: translateY(6px);
+}
+
+.swap[data-copied] > span:last-child {
   opacity: 1;
+  transform: none;
+}
+
+.swap[data-copied] svg {
+  color: var(--green);
 }
