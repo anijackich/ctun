@@ -135,9 +135,7 @@ export const en = {
     search: 'Type, match or target',
     columns: { type: 'Type', match: 'Match', target: 'Target', hits: 'Hits', lastHit: 'Last hit' },
     reject: 'Block',
-    toggle: 'Use this rule',
-    offline: 'Showing the configured rules. Connect to see hit counts, switch rules off and update rule sets.',
-    toggleHint: 'Switched-off rules come back when the core reloads its config.',
+    offline: 'Showing the configured rules. Connect to see hit counts and update rule sets.',
     mode: {
       global: 'Routing mode is Global: everything goes through the proxy, rules are not used.',
       direct: 'Routing mode is Direct: nothing goes through the proxy, rules are not used.',

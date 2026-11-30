@@ -138,7 +138,6 @@ export const routing = {
     RoutingService.Routing().then(
       (v): Routing => ({ live: v.live, rules: v.rules ?? [], ruleSets: v.ruleSets ?? [] }),
     ),
-  setRuleDisabled: (index: number, disabled: boolean) => RoutingService.SetRuleDisabled(index, disabled),
   updateRuleSet: (name: string) => RoutingService.UpdateRuleSet(name),
 
   profiles: () => RoutingService.Profiles().then(toRoutingProfiles),

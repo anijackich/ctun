@@ -176,7 +176,6 @@ export interface Rule {
   target: string
   hits: number
   lastHit: number
-  disabled: boolean
 }
 
 export interface RuleSet {

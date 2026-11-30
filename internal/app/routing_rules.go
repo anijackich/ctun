@@ -15,13 +15,12 @@ import (
 const ruleSetUpdateTimeout = time.Minute
 
 type RuleView struct {
-	Index    int    `json:"index"`
-	Type     string `json:"type"`
-	Payload  string `json:"payload"`
-	Target   string `json:"target"`
-	Hits     uint64 `json:"hits"`
-	LastHit  int64  `json:"lastHit"`
-	Disabled bool   `json:"disabled"`
+	Index   int    `json:"index"`
+	Type    string `json:"type"`
+	Payload string `json:"payload"`
+	Target  string `json:"target"`
+	Hits    uint64 `json:"hits"`
+	LastHit int64  `json:"lastHit"`
 }
 
 type RuleSetView struct {
@@ -55,12 +54,6 @@ func (s *RoutingService) Routing() (RoutingView, error) {
 	return configuredRouting(rules, providers), nil
 }
 
-func (s *RoutingService) SetRuleDisabled(index int, disabled bool) error {
-	return s.core.withClient(func(ctx context.Context, c *core.Client) error {
-		return c.SetRuleDisabled(ctx, index, disabled)
-	})
-}
-
 func (s *RoutingService) UpdateRuleSet(name string) error {
 	client, _ := s.core.running()
 	if client == nil {
@@ -90,7 +83,7 @@ func liveRouting(client *core.Client) (RoutingView, error) {
 	for i, r := range rules {
 		view.Rules[i] = RuleView{Index: r.Index, Type: ruleKeyword(r.Type), Payload: r.Payload, Target: r.Proxy}
 		if e := r.Extra; e != nil {
-			view.Rules[i].Hits, view.Rules[i].Disabled = e.HitCount, e.Disabled
+			view.Rules[i].Hits = e.HitCount
 			if !e.HitAt.IsZero() {
 				view.Rules[i].LastHit = e.HitAt.UnixMilli()
 			}

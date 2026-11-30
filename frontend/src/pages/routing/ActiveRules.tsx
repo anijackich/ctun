@@ -2,7 +2,6 @@ import { RefreshCw } from 'lucide-react'
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Button } from '../../components/Button'
 import { PageEmpty } from '../../components/PageEmpty'
-import { Switch } from '../../components/Switch'
 import { useFormat, useT } from '../../i18n'
 import { routing as routingApi } from '../../lib/backend'
 import { DIRECT, isReject } from '../../lib/groups'
@@ -26,12 +25,7 @@ function useRouting() {
     return () => clearInterval(timer)
   }, [running, activeProfileId, reload])
 
-  const setRuleDisabled = (index: number, disabled: boolean) => {
-    setData((d) => d && { ...d, rules: d.rules.map((r) => (r.index === index ? { ...r, disabled } : r)) })
-    void routingApi.setRuleDisabled(index, disabled).finally(() => void reload())
-  }
-
-  return { data, reload, setRuleDisabled }
+  return { data, reload }
 }
 
 const matches = (rule: Rule, query: string) =>
@@ -39,7 +33,7 @@ const matches = (rule: Rule, query: string) =>
 
 export function ActiveRules({ query }: { query: string }) {
   const t = useT()
-  const { data, reload, setRuleDisabled } = useRouting()
+  const { data, reload } = useRouting()
   const deferredQuery = useDeferredValue(query.trim().toLowerCase())
 
   const rules = useMemo(
@@ -58,12 +52,11 @@ export function ActiveRules({ query }: { query: string }) {
             <h2 className={styles.heading}>
               {t.routing.rules}
               <span className="mono">{data.rules.length}</span>
-              {data.live && <span className={styles.headingHint}>{t.routing.toggleHint}</span>}
             </h2>
             {rules.length === 0 ? (
               <p className={styles.notice}>{t.common.noMatch}</p>
             ) : (
-              <RuleTable rules={rules} live={data.live} onToggle={setRuleDisabled} />
+              <RuleTable rules={rules} live={data.live} />
             )}
           </section>
     </div>
@@ -145,10 +138,9 @@ function RuleSets({ sets, live, onUpdated }: { sets: RuleSet[]; live: boolean; o
 interface RuleTableProps {
   rules: Rule[]
   live: boolean
-  onToggle: (index: number, disabled: boolean) => void
 }
 
-function RuleTable({ rules, live, onToggle }: RuleTableProps) {
+function RuleTable({ rules, live }: RuleTableProps) {
   const t = useT()
   const format = useFormat()
   return (
@@ -160,10 +152,9 @@ function RuleTable({ rules, live, onToggle }: RuleTableProps) {
         <span>{t.routing.columns.target}</span>
         {live && <span className={styles.num}>{t.routing.columns.hits}</span>}
         {live && <span className={styles.num}>{t.routing.columns.lastHit}</span>}
-        {live && <span />}
       </div>
       {rules.map((rule) => (
-        <div key={rule.index} className={styles.row} data-disabled={rule.disabled || undefined}>
+        <div key={rule.index} className={styles.row}>
           <span className={`${styles.index} mono`}>{rule.index + 1}</span>
           <span className={`${styles.type} mono`}>{rule.type}</span>
           <span className={`${styles.payload} mono selectable`} title={rule.payload}>
@@ -175,14 +166,6 @@ function RuleTable({ rules, live, onToggle }: RuleTableProps) {
             <span className={`${styles.num} ${styles.lastHit}`}>
               {rule.lastHit > 0 ? format.relative(rule.lastHit) : '—'}
             </span>
-          )}
-          {live && (
-            <Switch
-              checked={!rule.disabled}
-              onCheckedChange={(on) => onToggle(rule.index, !on)}
-              aria-label={t.routing.toggle}
-              title={t.routing.toggle}
-            />
           )}
         </div>
       ))}

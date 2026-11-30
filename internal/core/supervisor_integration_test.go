@@ -150,12 +150,6 @@ func TestCoreRulesAPI(t *testing.T) {
 	if len(rules) == 0 || rules[len(rules)-1].Type != "Match" || rules[0].Extra == nil {
 		t.Fatalf("rules = %+v", rules)
 	}
-	if err := client.SetRuleDisabled(ctx, 0, true); err != nil {
-		t.Fatal(err)
-	}
-	if rules, err = client.Rules(ctx); err != nil || !rules[0].Extra.Disabled {
-		t.Fatalf("rule 0 not disabled: %+v, %v", rules, err)
-	}
 	if providers, err := client.RuleProviders(ctx); err != nil || len(providers) != 0 {
 		t.Fatalf("providers = %v, %v", providers, err)
 	}
