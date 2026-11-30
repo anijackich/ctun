@@ -223,7 +223,6 @@ function GroupRow({ node, resolved, selected, pending, disabled, onSelect }: Row
         )}
       </span>
       <Latency delay={resolved?.delay ?? node.delay} pending={pending} />
-      <SelectedMark selected={selected} />
     </button>
   )
 }
@@ -308,15 +307,6 @@ function ServerRow({ node, index, selected, pending, disabled, onSelect }: RowPr
         <Protocol value={node.protocol} className={styles.sub} />
       </span>
       <Latency delay={node.delay} pending={pending} />
-      <SelectedMark selected={selected} />
     </button>
-  )
-}
-
-function SelectedMark({ selected }: { selected: boolean }) {
-  return (
-    <span className={styles.mark} data-on={selected || undefined}>
-      <Check size={11} strokeWidth={3.4} />
-    </span>
   )
 }
