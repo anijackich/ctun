@@ -1,6 +1,5 @@
-import { ArrowDown, ArrowUp, PanelRight } from 'lucide-react'
+import { ArrowDown, ArrowUp } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { CopyButton } from '../../components/CopyButton'
 import { Latency } from '../../components/Latency'
@@ -18,24 +17,9 @@ import styles from './Dashboard.module.css'
 
 export function Dashboard() {
   const t = useT()
-  const inspectorOpen = useApp((s) => s.inspectorOpen)
-  const toggleInspector = useApp((s) => s.toggleInspector)
-
   return (
     <>
-      <PageHeader title={t.dashboard.title}>
-        <Button
-          variant="plain"
-          icon
-          data-fx="panel"
-          aria-pressed={inspectorOpen}
-          aria-label={t.inspector.toggle}
-          title={t.inspector.toggle}
-          onClick={toggleInspector}
-        >
-          <PanelRight size={16} />
-        </Button>
-      </PageHeader>
+      <PageHeader title={t.dashboard.title} />
       <div className={styles.content}>
         <div className="enter">
           <ConnectionCard />

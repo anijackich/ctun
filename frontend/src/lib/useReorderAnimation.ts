@@ -5,10 +5,6 @@ const EASING = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
 const top = (slot: HTMLElement) => (slot.firstElementChild ?? slot).getBoundingClientRect().top
 
-// FLIP for reordered items: capture() records where every slot is drawn right now (mid-drag
-// transforms and running animations included), and after the next commit each slot glides from
-// there to its new place. Slots are wrappers React never styles, so inline styles on the item
-// itself (drag transforms) cannot clobber the animation.
 export function useReorderAnimation() {
   const slots = useRef(new Map<string, HTMLElement>())
   const before = useRef<Map<string, number>>(undefined)

@@ -1,7 +1,5 @@
 import { useState } from 'react'
 
-// Per-device UI preferences: storage can be unavailable or hold stale values, so reads fall back
-// to `initial` and failed writes only cost persistence.
 export function useStoredState<T extends string | boolean>(key: string, initial: T, accepts: (value: unknown) => value is T) {
   const [value, setValue] = useState<T>(() => {
     try {
