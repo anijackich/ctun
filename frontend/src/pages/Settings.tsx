@@ -6,10 +6,20 @@ import { FormRow, FormSection } from '../components/Form'
 import { NumberInput } from '../components/NumberInput'
 import { PageHeader } from '../components/PageHeader'
 import { Segmented } from '../components/Segmented'
+import { Select } from '../components/Select'
 import { Switch } from '../components/Switch'
 import { LOCALES, useT, type Locale } from '../i18n'
 import { backend } from '../lib/backend'
-import { LOG_LEVELS, THEMES, TRAY_ICONS, TUN_STACKS, type AppSettings } from '../lib/types'
+import { primaryGroup } from '../lib/groups'
+import {
+  AUTO_INTERVALS,
+  AUTO_SWITCH_PERCENTS,
+  LOG_LEVELS,
+  THEMES,
+  TRAY_ICONS,
+  TUN_STACKS,
+  type AppSettings,
+} from '../lib/types'
 import { useApp } from '../store/app'
 import { DnsSection } from './DnsSection'
 import { LatencySection } from './LatencySection'
@@ -25,6 +35,10 @@ export function Settings() {
   const settings = useApp((s) => s.settings)
   const setLocale = useApp((s) => s.setLocale)
   const updateSettings = useApp((s) => s.updateSettings)
+  const autoActive = useApp((s) => {
+    const groups = s.activeProfileId ? s.groups[s.activeProfileId] : undefined
+    return groups ? primaryGroup(groups)?.now === 'AUTO' : false
+  })
 
   if (!settings) return null
 
@@ -77,6 +91,17 @@ export function Settings() {
               onChange={(logLevel) => updateSettings({ logLevel })}
             />
           </FormRow>
+          <FormRow
+            label={t.settings.closeOnSwitch}
+            hint={autoActive ? t.settings.closeOnSwitchAuto : t.settings.closeOnSwitchHint}
+            disabled={autoActive}
+          >
+            <Switch
+              checked={settings.closeOnSwitch}
+              onCheckedChange={(closeOnSwitch) => updateSettings({ closeOnSwitch })}
+              aria-label={t.settings.closeOnSwitch}
+            />
+          </FormRow>
         </FormSection>
 
         <FormSection title={t.settings.proxy} footer={t.settings.proxyFooter}>
@@ -108,6 +133,25 @@ export function Settings() {
             />
           </FormRow>
           <HelperRow />
+        </FormSection>
+
+        <FormSection title={t.servers.auto}>
+          <FormRow label={t.servers.autoRetest}>
+            <Select
+              aria-label={t.servers.autoRetest}
+              value={settings.autoInterval}
+              options={AUTO_INTERVALS.map((value) => ({ value, label: t.servers.autoIntervals[value] }))}
+              onChange={(autoInterval) => updateSettings({ autoInterval })}
+            />
+          </FormRow>
+          <FormRow label={t.servers.autoSwitch} hint={t.settings.autoSwitchHint}>
+            <Select
+              aria-label={t.servers.autoSwitch}
+              value={settings.autoSwitchPercent}
+              options={AUTO_SWITCH_PERCENTS.map((value) => ({ value, label: t.servers.autoSwitchPercent(value) }))}
+              onChange={(autoSwitchPercent) => updateSettings({ autoSwitchPercent })}
+            />
+          </FormRow>
         </FormSection>
 
         <LatencySection latency={settings.latency} />

@@ -3,6 +3,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"slices"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -34,8 +35,7 @@ type Options struct {
 	TUN *TUN
 	DNS DNS
 
-	TestURL      string
-	UnifiedDelay bool
+	AutoServer string
 }
 
 type DNS struct {
@@ -57,7 +57,6 @@ type document struct {
 	Mode               string           `yaml:"mode"`
 	LogLevel           string           `yaml:"log-level"`
 	FindProcessMode    string           `yaml:"find-process-mode"`
-	UnifiedDelay       bool             `yaml:"unified-delay,omitempty"`
 	IPv6               bool             `yaml:"ipv6"`
 	AllowLAN           bool             `yaml:"allow-lan"`
 	BindAddress        string           `yaml:"bind-address,omitempty"`
@@ -120,7 +119,6 @@ func Build(opts Options) ([]byte, error) {
 		LogLevel: opts.LogLevel,
 
 		FindProcessMode:    "always",
-		UnifiedDelay:       opts.UnifiedDelay,
 		ExternalController: opts.Controller.Addr,
 		Secret:             opts.Controller.Secret,
 		DNS:                buildDNS(opts.DNS),
@@ -132,10 +130,10 @@ func Build(opts Options) ([]byte, error) {
 		doc.Proxies = p.Proxies
 		doc.ProxyProviders = p.ProxyProviders
 		doc.ProxyGroups, _, _ = ownRouting(p)
-		if len(p.ProxyGroups) == 0 && opts.TestURL != "" {
+		if servers := AutoServers(p); servers != nil {
 			for _, g := range doc.ProxyGroups {
 				if g["name"] == AutoGroup {
-					g["url"] = opts.TestURL
+					g["type"], g["proxies"] = "select", firstOf(servers, opts.AutoServer)
 				}
 			}
 		}
@@ -211,4 +209,12 @@ func applyTUN(doc *document, opts *TUN) {
 			"QUIC": {Ports: []string{"443", "8443"}},
 		},
 	}
+}
+
+func firstOf(names []string, first string) []string {
+	i := slices.Index(names, first)
+	if i <= 0 {
+		return names
+	}
+	return slices.Concat([]string{first}, names[:i], names[i+1:])
 }

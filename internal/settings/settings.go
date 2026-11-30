@@ -78,7 +78,17 @@ type Settings struct {
 	InspectorWidth int     `json:"inspectorWidth"`
 	DNS            DNS     `json:"dns"`
 	Latency        Latency `json:"latency"`
+	// AutoInterval is how often, in seconds, Auto re-tests its servers while connected; 0 never.
+	AutoInterval int `json:"autoInterval"`
+	// AutoSwitchPercent is how much faster, in percent, a server must be for a scheduled re-test to switch to it.
+	AutoSwitchPercent int  `json:"autoSwitchPercent"`
+	CloseOnSwitch     bool `json:"closeOnSwitch"`
 }
+
+var (
+	autoIntervals      = []int{0, 30, 60, 300, 600, 1800, 3600}
+	autoSwitchPercents = []int{0, 5, 10, 20, 30}
+)
 
 type Latency struct {
 	Method      string `json:"method"`
@@ -166,16 +176,19 @@ func InvalidNameservers(lines []string) []int {
 
 func Default() Settings {
 	return Settings{
-		TunnelMode:     TunnelTUN,
-		RoutingMode:    RoutingRule,
-		MixedPort:      7890,
-		PortAuth:       true,
-		LogLevel:       "warning",
-		TunStack:       "mixed",
-		InspectorOpen:  true,
-		InspectorWidth: 320,
-		DNS:            DefaultDNS(),
-		Latency:        Latency{Method: LatencyHead, URL: config.DefaultTestURL, TimeoutMs: 5000, Unified: true, Concurrency: 16},
+		TunnelMode:        TunnelTUN,
+		RoutingMode:       RoutingRule,
+		MixedPort:         7890,
+		PortAuth:          true,
+		LogLevel:          "warning",
+		TunStack:          "mixed",
+		InspectorOpen:     true,
+		InspectorWidth:    320,
+		DNS:               DefaultDNS(),
+		Latency:           Latency{Method: LatencyHead, URL: config.DefaultTestURL, TimeoutMs: 5000, Unified: true, Concurrency: 16},
+		AutoInterval:      300,
+		AutoSwitchPercent: 10,
+		CloseOnSwitch:     true,
 	}
 }
 
@@ -212,6 +225,12 @@ func (s Settings) normalize() Settings {
 	}
 	if s.Latency.TimeoutMs < minLatencyTimeoutMs || s.Latency.TimeoutMs > maxLatencyTimeoutMs {
 		s.Latency.TimeoutMs = def.Latency.TimeoutMs
+	}
+	if !slices.Contains(autoIntervals, s.AutoInterval) {
+		s.AutoInterval = def.AutoInterval
+	}
+	if !slices.Contains(autoSwitchPercents, s.AutoSwitchPercent) {
+		s.AutoSwitchPercent = def.AutoSwitchPercent
 	}
 	if s.Latency.Concurrency < 1 || s.Latency.Concurrency > maxLatencyConcurrency {
 		s.Latency.Concurrency = def.Latency.Concurrency

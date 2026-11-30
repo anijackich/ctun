@@ -11,6 +11,7 @@ const (
 	CodeHelperMissing  = "helper-missing"
 	CodeHelperOutdated = "helper-outdated"
 	CodeSystemProxy    = "system-proxy"
+	CodeNoServer       = "no-server"
 )
 
 var (
@@ -22,4 +23,5 @@ var (
 	errLocalConfig    = errors.New("local configs have no subscription link")
 	errInvalidLink    = errors.New("enter an http(s) subscription link")
 	errNameNeeded     = errors.New("enter a name")
+	errNoServer       = errors.New("no server answered the latency test")
 )

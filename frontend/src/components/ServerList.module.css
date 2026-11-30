@@ -119,6 +119,17 @@
   text-overflow: ellipsis;
 }
 
+.interval {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 4px;
+}
+
+.interval:hover {
+  color: var(--text-secondary);
+}
+
 .mark {
   display: grid;
   place-items: center;

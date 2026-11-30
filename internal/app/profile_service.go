@@ -55,16 +55,23 @@ type ProfileService struct {
 
 	delaysMu sync.Mutex
 	delays   map[string]map[string]int
+
+	autoMu     sync.Mutex
+	autoPicks  map[string]string
+	autoTested time.Time
 }
 
 func NewProfileService(store *profile.Store, core *CoreService) *ProfileService {
 	s := &ProfileService{
-		store:   store,
-		core:    core,
-		fetcher: &profile.Fetcher{ProxyURL: core.ProxyURL},
-		delays:  map[string]map[string]int{},
+		store:     store,
+		core:      core,
+		fetcher:   &profile.Fetcher{ProxyURL: core.ProxyURL},
+		delays:    map[string]map[string]int{},
+		autoPicks: map[string]string{},
 	}
 	core.onConnected = s.testActive
+	core.beforeStart = s.prepareStart
+	core.autoServer = s.autoServer
 	return s
 }
 
@@ -72,6 +79,7 @@ func (s *ProfileService) ServiceStartup(context.Context, application.ServiceOpti
 	ctx, cancel := context.WithCancel(context.Background())
 	s.stopLoop = cancel
 	go s.autoUpdate(ctx)
+	go s.autoRetest(ctx)
 	return nil
 }
 
@@ -289,6 +297,11 @@ func (s *ProfileService) Activate(id string) error {
 		slog.Info("subscription activated", "name", p.Name)
 	}
 	s.changed()
+	if client, _ := s.core.running(); client != nil && s.usesAuto(id) {
+		if _, err := s.pickAuto(context.Background(), id, false); err != nil {
+			slog.Warn("pick auto server", "err", err)
+		}
+	}
 	if err := s.core.reload(); err != nil {
 		return err
 	}

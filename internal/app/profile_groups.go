@@ -47,6 +47,10 @@ func (s *ProfileService) Groups(id string) ([]GroupView, error) {
 }
 
 func (s *ProfileService) Select(id, group, name string) error {
+	if p, err := s.store.Get(id); err == nil && id == s.store.ActiveID() &&
+		(p.Selected[group] == name || name == config.AutoGroup && s.usesAuto(id)) {
+		return nil
+	}
 	if _, err := s.store.Update(id, func(p *profile.Profile) {
 		if p.Selected == nil {
 			p.Selected = map[string]string{}
@@ -60,9 +64,23 @@ func (s *ProfileService) Select(id, group, name string) error {
 		return s.Activate(id)
 	}
 	s.changed()
+	auto := name == config.AutoGroup && s.usesAuto(id)
+	if client, _ := s.core.running(); client != nil && auto {
+		if _, err := s.pickAuto(context.Background(), id, false); err != nil {
+			return err
+		}
+	}
 	err := s.core.withClient(func(ctx context.Context, c *core.Client) error {
+		if auto {
+			if err := c.SelectProxy(ctx, config.AutoGroup, s.autoServer(id)); err != nil {
+				return err
+			}
+		}
 		if err := c.SelectProxy(ctx, group, name); err != nil {
 			return err
+		}
+		if auto || !s.core.settings.Get().CloseOnSwitch {
+			return nil
 		}
 		return c.CloseConnections(ctx)
 	})
@@ -105,15 +123,17 @@ func buildGroups(layer *config.Profile, selected map[string]string, live map[str
 		view := GroupView{Name: g.Name, Type: g.Type}
 		members := g.Proxies
 		state, isLive := live[g.Name]
+		ours := g.Name == config.AutoGroup && config.AutoServers(layer) != nil
 		switch {
 		case isLive:
 			members, view.Now = state.All, state.Now
+		case ours:
 		case selected[g.Name] != "" && slices.Contains(members, selected[g.Name]):
 			view.Now = selected[g.Name]
 		case g.Type == "url-test":
 			view.Now = fastest(members, measured)
 		}
-		if view.Now == "" && len(members) > 0 {
+		if view.Now == "" && len(members) > 0 && !ours {
 			view.Now = members[0]
 		}
 		for _, name := range members {

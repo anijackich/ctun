@@ -17,6 +17,9 @@ type SettingsPatch struct {
 	InspectorWidth *int                  `json:"inspectorWidth,omitempty"`
 	DNS            *settings.DNS         `json:"dns,omitempty"`
 	Latency        *settings.Latency     `json:"latency,omitempty"`
+	AutoInterval   *int                  `json:"autoInterval,omitempty"`
+	AutoSwitchPct  *int                  `json:"autoSwitchPercent,omitempty"`
+	CloseOnSwitch  *bool                 `json:"closeOnSwitch,omitempty"`
 }
 
 type SettingsService struct {
@@ -51,8 +54,7 @@ func (s *SettingsService) Update(patch SettingsPatch) (settings.Settings, error)
 		after.TunStack != before.TunStack {
 		return after, s.core.restart()
 	}
-	if !after.DNS.SameResolvers(before.DNS) || after.Latency.URL != before.Latency.URL ||
-		after.Latency.Unified != before.Latency.Unified {
+	if !after.DNS.SameResolvers(before.DNS) {
 		return after, s.core.reload()
 	}
 	return after, nil
@@ -89,6 +91,9 @@ func (p SettingsPatch) apply(st *settings.Settings) {
 	set(&st.InspectorWidth, p.InspectorWidth)
 	set(&st.DNS, p.DNS)
 	set(&st.Latency, p.Latency)
+	set(&st.AutoInterval, p.AutoInterval)
+	set(&st.AutoSwitchPercent, p.AutoSwitchPct)
+	set(&st.CloseOnSwitch, p.CloseOnSwitch)
 }
 
 func set[T any](dst *T, src *T) {

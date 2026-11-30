@@ -60,7 +60,16 @@ export interface AppSettings {
   inspectorWidth: number
   dns: DnsSettings
   latency: LatencySettings
+  autoInterval: AutoInterval
+  autoSwitchPercent: AutoSwitchPercent
+  closeOnSwitch: boolean
 }
+
+export const AUTO_INTERVALS = [30, 60, 300, 600, 1800, 3600, 0] as const
+export type AutoInterval = (typeof AUTO_INTERVALS)[number]
+
+export const AUTO_SWITCH_PERCENTS = [0, 5, 10, 20, 30] as const
+export type AutoSwitchPercent = (typeof AUTO_SWITCH_PERCENTS)[number]
 
 export type SettingsPatch = Partial<AppSettings>
 
@@ -73,6 +82,7 @@ export type CoreErrorCode =
   | 'helper-missing'
   | 'helper-outdated'
   | 'system-proxy'
+  | 'no-server'
 
 export interface CoreState {
   status: CoreStatus

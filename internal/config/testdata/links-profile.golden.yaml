@@ -42,14 +42,11 @@ proxy-groups:
         - "\U0001F1E9\U0001F1EA DE"
         - "\U0001F1EB\U0001F1EE FI"
       type: select
-    - interval: 300
-      name: AUTO
+    - name: AUTO
       proxies:
         - "\U0001F1E9\U0001F1EA DE"
         - "\U0001F1EB\U0001F1EE FI"
-      tolerance: 50
-      type: url-test
-      url: https://www.gstatic.com/generate_204
+      type: select
 rule-providers:
     geoip-ru:
         behavior: ipcidr

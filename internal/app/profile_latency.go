@@ -16,7 +16,8 @@ func (s *ProfileService) TestLatency(id, group string) ([]GroupView, error) {
 	if err != nil {
 		return nil, err
 	}
-	s.measure(id, layer, groupServers(layer, group))
+	s.measure(context.Background(), id, layer, groupServers(layer, group))
+	s.autoAfterManualTest(id, layer)
 	return s.Groups(id)
 }
 
@@ -38,17 +39,17 @@ func (s *ProfileService) testActive() {
 		return
 	}
 	slog.Info("testing the active server", "server", server.Name)
-	s.measure(id, layer, []string{server.Name})
+	s.measure(context.Background(), id, layer, []string{server.Name})
 }
 
-func (s *ProfileService) measure(id string, layer *config.Profile, names []string) {
+func (s *ProfileService) measure(ctx context.Context, id string, layer *config.Profile, names []string) {
 	opts := s.core.settings.Get()
 	test := latency.Direct(layer.Proxies, opts.DNS.Servers, latency.Probe{
 		Method:  latency.Method(opts.Latency.Method),
 		URL:     opts.Latency.URL,
 		Unified: opts.Latency.Unified,
 	})
-	ctx, cancel := context.WithTimeout(context.Background(), latencyBudget)
+	ctx, cancel := context.WithTimeout(ctx, latencyBudget)
 	defer cancel()
 	limits := latency.Limits{
 		Timeout:     time.Duration(opts.Latency.TimeoutMs) * time.Millisecond,

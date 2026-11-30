@@ -40,6 +40,8 @@ type CoreService struct {
 	pids         *pidCache
 
 	onConnected func()
+	beforeStart func(context.Context) error
+	autoServer  func(profileID string) string
 
 	// lifecycle serializes Start, restart and reload, which all rewrite the config. Stop is
 	// left out so it can interrupt a start that hangs.
@@ -50,6 +52,7 @@ type CoreService struct {
 	client      *core.Client
 	creds       runtimeCreds
 	stopStreams context.CancelFunc
+	cancelStart context.CancelFunc
 	state       StatusEvent
 	memory      uint64
 }
@@ -62,6 +65,7 @@ func NewCoreService(paths Paths, store *settings.Store, profiles *profile.Store,
 		routes:       routes,
 		state:        StatusEvent{Status: core.StatusStopped},
 		pids:         newPIDCache(),
+		autoServer:   func(string) string { return "" },
 		proxyManager: sysnet.NewProxy(filepath.Join(paths.Runtime, "sysproxy.json")),
 	}
 	s.local = newLocalRunner(paths.Runtime, core.FindBinary, s.onCoreEvent)
@@ -155,6 +159,9 @@ func (s *CoreService) start() error {
 		return s.fail(CodeCoreMissing, err)
 	}
 
+	if ready, err := s.prepare(); !ready {
+		return err
+	}
 	creds, err := newRuntimeCreds(opts)
 	if err != nil {
 		return s.fail(CodeCoreFailed, err)
@@ -195,8 +202,37 @@ func (s *CoreService) start() error {
 	return nil
 }
 
+func (s *CoreService) prepare() (bool, error) {
+	if s.beforeStart == nil {
+		return true, nil
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	s.mu.Lock()
+	s.cancelStart, s.state = cancel, StatusEvent{Status: core.StatusStarting}
+	state := s.state
+	s.mu.Unlock()
+	emit(EventStatus, state)
+
+	err := s.beforeStart(ctx)
+	s.mu.Lock()
+	s.cancelStart = nil
+	s.mu.Unlock()
+	if ctx.Err() != nil {
+		s.onCoreEvent(core.Event{Status: core.StatusStopped})
+		return false, nil
+	}
+	if err != nil {
+		return false, s.fail(CodeNoServer, err)
+	}
+	return true, nil
+}
+
 func (s *CoreService) Stop() error {
 	s.mu.Lock()
+	if s.cancelStart != nil {
+		s.cancelStart()
+	}
 	r := s.active
 	s.mu.Unlock()
 	if r == nil {
