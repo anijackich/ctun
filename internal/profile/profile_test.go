@@ -92,10 +92,10 @@ func TestDescribe(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := Describe(p.Proxies[0]); got != "VLESS · Reality · xhttp" {
+	if got := Describe(p.Proxies[0]); got != "VLESS · xhttp · Reality" {
 		t.Errorf("reality = %q", got)
 	}
-	if got := Describe(p.Proxies[1]); got != "VLESS · TLS · ws" {
+	if got := Describe(p.Proxies[1]); got != "VLESS · ws · TLS" {
 		t.Errorf("tls = %q", got)
 	}
 }

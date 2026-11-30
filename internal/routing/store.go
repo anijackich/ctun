@@ -177,7 +177,7 @@ func (s *Store) find(id string) int {
 func cloneLists(lists []List) []List {
 	out := make([]List, len(lists))
 	for i, l := range lists {
-		out[i] = List{Target: l.Target, Entries: slices.Clone(l.Entries)}
+		out[i] = List{Target: l.Target, Entries: slices.Clone(l.Entries), Disabled: l.Disabled}
 	}
 	return out
 }

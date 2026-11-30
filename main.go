@@ -88,15 +88,32 @@ func main() {
 	showWindow := func(*application.ApplicationEvent) { window.Show().Focus() }
 	app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(e *application.ApplicationEvent) {
 		applySidebarMaterial(window)
-		applyTheme(window, store.Get().Theme)
+		applyWindowSettings(window, store.Get())
 		showWindow(e)
 	})
-	app.Event.On(ctunapp.EventSettings, func(*application.CustomEvent) { applyTheme(window, store.Get().Theme) })
+	app.Event.On(ctunapp.EventSettings, func(*application.CustomEvent) { applyWindowSettings(window, store.Get()) })
 	app.Event.OnApplicationEvent(events.Mac.ApplicationShouldHandleReopen, showWindow)
 
 	if err := app.Run(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+const (
+	navRailWidth      = 92
+	minContentWidth   = 628
+	minInspectorWidth = 280
+	minWindowWidth    = navRailWidth + minContentWidth + minInspectorWidth
+	minWindowHeight   = 620
+)
+
+func applyWindowSettings(window *application.WebviewWindow, s settings.Settings) {
+	applyTheme(window, s.Theme)
+	minWidth := minWindowWidth
+	if !s.InspectorOpen {
+		minWidth -= minInspectorWidth
+	}
+	window.SetMinSize(minWidth, minWindowHeight)
 }
 
 func newMainWindow(app *application.App) *application.WebviewWindow {
@@ -105,8 +122,8 @@ func newMainWindow(app *application.App) *application.WebviewWindow {
 		Title:            "ctun",
 		Width:            1220,
 		Height:           760,
-		MinWidth:         1040,
-		MinHeight:        620,
+		MinWidth:         minWindowWidth,
+		MinHeight:        minWindowHeight,
 		BackgroundType:   application.BackgroundTypeTranslucent,
 		BackgroundColour: application.NewRGBA(0, 0, 0, 0),
 		URL:              "/",

@@ -21,3 +21,5 @@ export const useApp = create<AppState>()((...a) => ({
     return () => offs.forEach((off) => off())
   },
 }))
+
+import.meta.hot?.accept(() => location.reload())

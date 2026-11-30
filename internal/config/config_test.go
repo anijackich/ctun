@@ -68,7 +68,7 @@ func ruRouting(p *Profile) *Routing {
 		{Target: routing.Direct, Entries: []string{"geosite:category-ru", "geoip:ru"}},
 	}}
 	c := routing.Compile(profile, MainGroup(p))
-	return &Routing{Rules: c.Rules, Providers: c.Providers, Final: c.Final}
+	return &Routing{Rules: c.Rules, Providers: c.Providers, Final: c.Final, SubscriptionAt: c.SubscriptionAt}
 }
 
 func TestBuildLinkListProfileWithUserRouting(t *testing.T) {
@@ -152,8 +152,11 @@ func TestRulesPutUserProfileBeforeSubscription(t *testing.T) {
 		Rules:     []string{"RULE-SET,geosite-youtube,Main", "PROCESS-NAME,Telegram,DIRECT"},
 		Providers: map[string]any{"geosite-youtube": map[string]any{"type": "http", "url": "ours"}},
 		Final:     "DIRECT",
+
+		SubscriptionAt: 2,
 	}
-	rules, providers := Rules(sub, user)
+	list := Rules(sub, user)
+	rules, providers := list.Rules, list.Providers
 	want := []string{
 		lanRule,
 		"RULE-SET,ctun-geosite-youtube,Main",
@@ -168,8 +171,11 @@ func TestRulesPutUserProfileBeforeSubscription(t *testing.T) {
 	if providers["ctun-geosite-youtube"].(map[string]any)["url"] != "ours" || providers["geosite-youtube"].(map[string]any)["url"] != nil {
 		t.Fatalf("providers = %v", providers)
 	}
+	if list.Own != [2]int{3, 5} {
+		t.Fatalf("own range = %v", list.Own)
+	}
 
-	rules, _ = Rules(sub, nil)
+	rules = Rules(sub, nil).Rules
 	if rules[len(rules)-1] != "MATCH,Main" {
 		t.Fatalf("without a user profile the subscription's catch-all stays: %v", rules)
 	}
@@ -189,11 +195,33 @@ func TestMainGroup(t *testing.T) {
 
 func TestProxyLANDropsLocalNetworkRule(t *testing.T) {
 	p := &Profile{Proxies: []map[string]any{{"name": "a"}}}
-	rules, _ := Rules(p, &Routing{Final: "PROXY", ProxyLAN: true})
+	rules := Rules(p, &Routing{Final: "PROXY", ProxyLAN: true}).Rules
 	if len(rules) != 1 || rules[0] != "MATCH,PROXY" {
 		t.Fatalf("rules = %v", rules)
 	}
-	if rules, _ = Rules(p, &Routing{Final: "PROXY"}); rules[0] != lanRule {
+	if rules = Rules(p, &Routing{Final: "PROXY"}).Rules; rules[0] != lanRule {
 		t.Fatalf("local network must go direct by default: %v", rules)
+	}
+}
+
+func TestRulesPlaceSubscriptionRules(t *testing.T) {
+	sub := &Profile{
+		ProxyGroups: []map[string]any{{"name": "Main", "type": "select", "proxies": []any{"a"}}},
+		Rules:       []string{"DOMAIN,sub.com,DIRECT", "MATCH,Main"},
+	}
+	user := []string{"DOMAIN,first.com,REJECT", "DOMAIN,second.com,DIRECT"}
+	for _, tc := range []struct {
+		at   int
+		want []string
+		own  [2]int
+	}{
+		{0, []string{"DOMAIN,sub.com,DIRECT", "DOMAIN,first.com,REJECT", "DOMAIN,second.com,DIRECT", "MATCH,Main"}, [2]int{0, 1}},
+		{1, []string{"DOMAIN,first.com,REJECT", "DOMAIN,sub.com,DIRECT", "DOMAIN,second.com,DIRECT", "MATCH,Main"}, [2]int{1, 2}},
+		{-1, []string{"DOMAIN,first.com,REJECT", "DOMAIN,second.com,DIRECT", "MATCH,Main"}, [2]int{2, 2}},
+	} {
+		list := Rules(sub, &Routing{Rules: user, Final: "Main", ProxyLAN: true, SubscriptionAt: tc.at})
+		if strings.Join(list.Rules, "\n") != strings.Join(tc.want, "\n") || list.Own != tc.own {
+			t.Errorf("at %d: rules %v, own %v", tc.at, list.Rules, list.Own)
+		}
 	}
 }

@@ -55,7 +55,6 @@ type Rule struct {
 	Payload string `json:"payload"`
 	Proxy   string `json:"proxy"`
 	Extra   *struct {
-		Disabled bool      `json:"disabled"`
 		HitCount uint64    `json:"hitCount"`
 		HitAt    time.Time `json:"hitAt"`
 	} `json:"extra"`
@@ -159,10 +158,6 @@ func (c *Client) Rules(ctx context.Context) ([]Rule, error) {
 	}
 	err := c.do(ctx, http.MethodGet, "/rules", nil, &out)
 	return out.Rules, err
-}
-
-func (c *Client) SetRuleDisabled(ctx context.Context, index int, disabled bool) error {
-	return c.do(ctx, http.MethodPatch, "/rules/disable", map[int]bool{index: disabled}, nil)
 }
 
 func (c *Client) RuleProviders(ctx context.Context) (map[string]RuleProvider, error) {

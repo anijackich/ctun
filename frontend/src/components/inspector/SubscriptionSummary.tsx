@@ -1,5 +1,5 @@
 import { Browser } from '@wailsio/runtime'
-import { Ellipsis, Info, RefreshCw } from 'lucide-react'
+import { Ellipsis, RefreshCw } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
 import { useMemo, useState } from 'react'
 import { useFormat, useT } from '../../i18n'
@@ -15,6 +15,7 @@ import { ConfirmDialog } from '../ConfirmDialog'
 import { MenuItem } from '../Menu'
 import menu from '../Menu.module.css'
 import { ProfileSheet } from '../ProfileSheet'
+import { Announce } from './Announce'
 import styles from './Inspector.module.css'
 import { usageRatio } from './SubscriptionPicker'
 
@@ -59,11 +60,6 @@ export function SubscriptionSummary({ profile }: { profile: Profile }) {
               : t.subscription.usedUnlimited(format.bytes(used))}
         </span>
         <span className={styles.actions}>
-          {profile.announce && (
-            <span className={styles.announce} title={profile.announce} role="note" aria-label={profile.announce}>
-              <Info size={13} />
-            </span>
-          )}
           {!profile.local && (
             <Button
               variant="plain"
@@ -101,6 +97,7 @@ export function SubscriptionSummary({ profile }: { profile: Profile }) {
             : t.subscription.updated(format.relative(profile.updatedAt))}
         </span>
       </div>
+      {profile.announce && <Announce key={profile.id} text={profile.announce} />}
       {refreshError && (
         <div className={styles.refreshError} role="alert">
           {refreshError}

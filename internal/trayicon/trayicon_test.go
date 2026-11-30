@@ -41,11 +41,17 @@ func TestDisconnectedIsFaint(t *testing.T) {
 }
 
 func TestLogoHasAnEye(t *testing.T) {
-	logo := Logo().Black
+	logo := Logo(true).Black
 	if a := alphaAt(t, logo, 27, 32); a != 0xff {
 		t.Errorf("body alpha %d", a)
 	}
 	if a := alphaAt(t, logo, 17, 30); a != 0 {
 		t.Errorf("eye alpha %d", a)
+	}
+}
+
+func TestDisconnectedLogoIsFaint(t *testing.T) {
+	if a := alphaAt(t, Logo(false).Black, 27, 32); a == 0 || a > 0x70 {
+		t.Errorf("alpha %d", a)
 	}
 }

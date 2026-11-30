@@ -73,7 +73,18 @@
   color: var(--text-tertiary);
 }
 
+.lists {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.slot {
+  position: relative;
+}
+
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -81,6 +92,12 @@
   background: var(--surface);
   box-shadow: var(--shadow-card);
   --target: var(--blue);
+}
+
+.card[data-dragging] {
+  z-index: 1;
+  box-shadow: var(--shadow-popover);
+  will-change: transform;
 }
 
 .card[data-target='block'] {
@@ -91,12 +108,32 @@
   --target: var(--text-secondary);
 }
 
+.card[data-target='subscription'] {
+  --target: var(--orange);
+}
+
+.card[data-disabled] .cardHeader > :is(.dot, h3, .targetHint) {
+  opacity: 0.45;
+}
+
 .cardHeader {
   display: flex;
   align-items: center;
   gap: 8px;
   height: 36px;
   padding: 0 6px 0 12px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.card[data-dragging] .cardHeader {
+  cursor: grabbing;
+}
+
+.cardHeader :is(button, [role='switch']) {
+  cursor: default;
 }
 
 .cardHeader h3 {

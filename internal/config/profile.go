@@ -36,6 +36,17 @@ type Routing struct {
 	Final string
 
 	ProxyLAN bool
+
+	// SubscriptionAt is the position in Rules for the subscription's own rules; negative leaves them out.
+	SubscriptionAt int
+}
+
+type RuleList struct {
+	Rules     []string
+	Providers map[string]any
+
+	// Own is the half-open range of Rules taken from the subscription itself.
+	Own [2]int
 }
 
 func ownRouting(p *Profile) ([]map[string]any, []string, map[string]any) {
@@ -67,18 +78,21 @@ func MainGroup(p *Profile) string {
 	return PrimaryGroup
 }
 
-func Rules(p *Profile, user *Routing) (rules []string, providers map[string]any) {
+func Rules(p *Profile, user *Routing) RuleList {
 	_, own, ownProviders := ownRouting(p)
-	providers = maps.Clone(ownProviders)
+	providers := maps.Clone(ownProviders)
 	if providers == nil {
 		providers = map[string]any{}
 	}
+	var rules []string
 	if user == nil || !user.ProxyLAN {
 		rules = append(rules, lanRule)
 	}
 	final := MainGroup(p)
+	var userRules []string
+	subscriptionAt := 0
 	if user != nil {
-
+		subscriptionAt = user.SubscriptionAt
 		renamed := map[string]string{}
 		for name, set := range user.Providers {
 			key := name
@@ -92,10 +106,11 @@ func Rules(p *Profile, user *Routing) (rules []string, providers map[string]any)
 			for from, to := range renamed {
 				r = strings.Replace(r, "RULE-SET,"+from+",", "RULE-SET,"+to+",", 1)
 			}
-			rules = append(rules, r)
+			userRules = append(userRules, r)
 		}
 		final = cmp.Or(user.Final, final)
 	}
+	var ownRules []string
 	for _, r := range own {
 		if kind, target, ok := strings.Cut(r, ","); ok && strings.EqualFold(strings.TrimSpace(kind), "MATCH") {
 			if user == nil {
@@ -103,9 +118,19 @@ func Rules(p *Profile, user *Routing) (rules []string, providers map[string]any)
 			}
 			continue
 		}
-		rules = append(rules, r)
+		ownRules = append(ownRules, r)
 	}
-	return append(rules, "MATCH,"+final), providers
+	if subscriptionAt < 0 {
+		ownRules = nil
+		subscriptionAt = len(userRules)
+	}
+	subscriptionAt = min(subscriptionAt, len(userRules))
+	rules = append(rules, userRules[:subscriptionAt]...)
+	start := len(rules)
+	rules = append(rules, ownRules...)
+	end := len(rules)
+	rules = append(rules, userRules[subscriptionAt:]...)
+	return RuleList{Rules: append(rules, "MATCH,"+final), Providers: providers, Own: [2]int{start, end}}
 }
 
 func Groups(p *Profile) []Group {

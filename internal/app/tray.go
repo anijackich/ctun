@@ -36,12 +36,14 @@ type Tray struct {
 }
 
 type trayGlyphs struct {
-	off  trayicon.Glyph
-	on   [trayicon.Bars + 1]trayicon.Glyph
-	logo trayicon.Glyph
+	off     trayicon.Glyph
+	on      [trayicon.Bars + 1]trayicon.Glyph
+	logoOff trayicon.Glyph
+	logoOn  trayicon.Glyph
 }
 
 type trayIcon struct {
+	off  bool
 	logo bool
 	flag string
 	bars int
@@ -56,7 +58,7 @@ type Services struct {
 }
 
 func NewTray(app *application.App, window application.Window, deps Services) *Tray {
-	glyphs := trayGlyphs{off: trayicon.Disconnected(), logo: trayicon.Logo()}
+	glyphs := trayGlyphs{off: trayicon.Disconnected(), logoOff: trayicon.Logo(false), logoOn: trayicon.Logo(true)}
 	for lit := range glyphs.on {
 		glyphs.on[lit] = trayicon.Connected(lit)
 	}
@@ -138,13 +140,16 @@ func (t *Tray) snapshot() traySnapshot {
 }
 
 func (st traySnapshot) icon() trayIcon {
-	if st.settings.TrayIcon == settings.TrayIconLogo {
-		return trayIcon{logo: true}
-	}
-	if st.state.Status != core.StatusRunning {
-		return trayIcon{bars: -1}
-	}
-	if st.settings.TrayIcon == settings.TrayIconFlag && runtime.GOOS == "darwin" && st.server != "" {
+	connected := st.state.Status == core.StatusRunning
+	flags := st.settings.TrayIcon == settings.TrayIconFlag && runtime.GOOS == "darwin"
+	switch {
+	case st.settings.TrayIcon == settings.TrayIconLogo:
+		return trayIcon{logo: true, off: !connected}
+	case flags && !connected:
+		return trayIcon{flag: idleFlag}
+	case !connected:
+		return trayIcon{off: true}
+	case flags && st.server != "":
 		return trayIcon{flag: cmp.Or(flagOf(st.server), genericFlag)}
 	}
 	return trayIcon{bars: signalBars(st.delay)}
@@ -165,7 +170,10 @@ func signalBars(delay *int) int {
 	}
 }
 
-const genericFlag = "🌐"
+const (
+	genericFlag = "🌐"
+	idleFlag    = "😴"
+)
 
 func flagOf(name string) string {
 	runes := []rune(name)
@@ -308,12 +316,14 @@ func (t *Tray) show(icon trayIcon) {
 		return
 	}
 	t.shown, t.hasShown = icon, true
-	glyph := t.glyphs.off
+	glyph := t.glyphs.on[icon.bars]
 	switch {
+	case icon.logo && icon.off:
+		glyph = t.glyphs.logoOff
 	case icon.logo:
-		glyph = t.glyphs.logo
-	case icon.bars >= 0:
-		glyph = t.glyphs.on[icon.bars]
+		glyph = t.glyphs.logoOn
+	case icon.off:
+		glyph = t.glyphs.off
 	}
 	if runtime.GOOS != "darwin" {
 		t.tray.SetIcon(glyph.Black).SetDarkModeIcon(glyph.White)

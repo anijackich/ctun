@@ -1,19 +1,33 @@
+import {
+  closestCenter,
+  DndContext,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type Modifier,
+} from '@dnd-kit/core'
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
+import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import { ChevronDown, ChevronUp, CircleHelp } from 'lucide-react'
 import { Popover } from 'radix-ui'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '../../components/Button'
 import menu from '../../components/Menu.module.css'
 import { Segmented } from '../../components/Segmented'
 import { Switch } from '../../components/Switch'
 import { useT } from '../../i18n'
 import { routing as routingApi } from '../../lib/backend'
-import type { EntryError, RouteTarget, RoutingProfile, RoutingProfileState } from '../../lib/types'
+import { useReorderAnimation } from '../../lib/useReorderAnimation'
+import type { EntryError, ListTarget, RouteList, RouteTarget, RoutingProfile, RoutingProfileState } from '../../lib/types'
 import styles from './RoutingProfile.module.css'
 
 const SAVE_DELAY_MS = 600
 const FINAL_TARGETS: RouteTarget[] = ['proxy', 'direct', 'block']
 const MIN_ROWS = 3
 const MAX_ROWS = 16
+const SHIFT_TRANSITION = { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
 
 const comparable = (p: RoutingProfile) =>
   JSON.stringify({
@@ -66,11 +80,34 @@ export function ProfileEditor({ state }: { state: RoutingProfileState }) {
     pending.current = setTimeout(() => save(next), SAVE_DELAY_MS)
   }
 
-  const move = (index: number, by: -1 | 1) => {
-    const lists = [...draft.lists]
-    ;[lists[index], lists[index + by]] = [lists[index + by], lists[index]]
-    change({ ...draft, lists })
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
+  const ids = useMemo(() => draft.lists.map((l) => l.target), [draft.lists])
+
+  const { capture, slot } = useReorderAnimation()
+  const listsRef = useRef<HTMLDivElement>(null)
+  const withinLists = useMemo<Modifier>(
+    () =>
+      ({ transform, draggingNodeRect }) => {
+        const box = listsRef.current?.getBoundingClientRect()
+        if (!box || !draggingNodeRect) return transform
+        const y = Math.min(Math.max(transform.y, box.top - draggingNodeRect.top), box.bottom - draggingNodeRect.bottom)
+        return { ...transform, y }
+      },
+    [],
+  )
+
+  const reorder = (from: number, to: number) => {
+    capture()
+    change({ ...draft, lists: arrayMove(draft.lists, from, to) })
   }
+
+  const drop = ({ active, over }: DragEndEvent) => {
+    if (over && active.id !== over.id) reorder(ids.indexOf(active.id as ListTarget), ids.indexOf(over.id as ListTarget))
+    else capture()
+  }
+
+  const update = (index: number, patch: Partial<RouteList>, debounce = false) =>
+    change({ ...draft, lists: draft.lists.map((l, j) => (j === index ? { ...l, ...patch } : l)) }, debounce)
 
   return (
     <div className={styles.editor}>
@@ -86,21 +123,43 @@ export function ProfileEditor({ state }: { state: RoutingProfileState }) {
         />
       </label>
       <p className={styles.hint}>{t.routingProfile.order}</p>
-      {draft.lists.map((list, i) => (
-        <ListCard
-          key={list.target}
-          target={list.target}
-          entries={list.entries}
-          errors={errors.filter((e) => e.target === list.target)}
-          canMoveUp={i > 0}
-          canMoveDown={i < draft.lists.length - 1}
-          onMove={(by) => move(i, by)}
-          onChange={(entries) =>
-            change({ ...draft, lists: draft.lists.map((l, j) => (j === i ? { ...l, entries } : l)) }, true)
-          }
-        />
-      ))}
-      <p className={styles.hint}>{t.routingProfile.then}</p>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        modifiers={[restrictToVerticalAxis, withinLists]}
+        onDragEnd={drop}
+      >
+        <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+          <div ref={listsRef} className={styles.lists}>
+            {draft.lists.map((list, i) => {
+              const order = {
+                canMoveUp: i > 0,
+                canMoveDown: i < draft.lists.length - 1,
+                onMove: (by: -1 | 1) => reorder(i, i + by),
+              }
+              return (
+                <div key={list.target} ref={slot(list.target)} className={styles.slot}>
+                  {list.target === 'subscription' ? (
+                    <SubscriptionCard
+                      enabled={!list.disabled}
+                      onEnabledChange={(enabled) => update(i, { disabled: !enabled })}
+                      {...order}
+                    />
+                  ) : (
+                    <ListCard
+                      target={list.target}
+                      entries={list.entries}
+                      errors={errors.filter((e) => e.target === list.target)}
+                      onChange={(entries) => update(i, { entries }, true)}
+                      {...order}
+                    />
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </SortableContext>
+      </DndContext>
       <div className={styles.final}>
         <span>{t.routingProfile.final}</span>
         <Segmented
@@ -114,35 +173,87 @@ export function ProfileEditor({ state }: { state: RoutingProfileState }) {
   )
 }
 
-interface ListCardProps {
-  target: RouteTarget
-  entries: string[]
-  errors: EntryError[]
+interface OrderProps {
   canMoveUp: boolean
   canMoveDown: boolean
   onMove: (by: -1 | 1) => void
+}
+
+function useSortableCard(id: ListTarget) {
+  const { setNodeRef, setActivatorNodeRef, listeners, transform, transition, isDragging } = useSortable({
+    id,
+    animateLayoutChanges: () => false,
+    transition: SHIFT_TRANSITION,
+  })
+  return {
+    card: {
+      ref: setNodeRef,
+      style: { transform: CSS.Translate.toString(transform), transition },
+      'data-dragging': isDragging || undefined,
+    },
+    handle: { ref: setActivatorNodeRef, ...listeners },
+  }
+}
+
+function MoveButtons({ canMoveUp, canMoveDown, onMove }: OrderProps) {
+  const t = useT()
+  return (
+    <>
+      <Button icon variant="plain" disabled={!canMoveUp} onClick={() => onMove(-1)} title={t.routingProfile.moveUp} aria-label={t.routingProfile.moveUp}>
+        <ChevronUp size={15} />
+      </Button>
+      <Button icon variant="plain" disabled={!canMoveDown} onClick={() => onMove(1)} title={t.routingProfile.moveDown} aria-label={t.routingProfile.moveDown}>
+        <ChevronDown size={15} />
+      </Button>
+    </>
+  )
+}
+
+interface SubscriptionCardProps extends OrderProps {
+  enabled: boolean
+  onEnabledChange: (enabled: boolean) => void
+}
+
+function SubscriptionCard({ enabled, onEnabledChange, ...order }: SubscriptionCardProps) {
+  const t = useT()
+  const s = t.routingProfile.subscriptionRules
+  const { card, handle } = useSortableCard('subscription')
+  return (
+    <section className={styles.card} data-target="subscription" data-disabled={!enabled || undefined} {...card}>
+      <header className={styles.cardHeader} {...handle}>
+        <span className={styles.dot} />
+        <h3>{s.title}</h3>
+        <span className={styles.targetHint}>{enabled ? s.on : s.off}</span>
+        <span className={styles.spacer} />
+        <Switch checked={enabled} onCheckedChange={onEnabledChange} aria-label={s.toggle} title={s.toggle} />
+        <MoveButtons {...order} />
+      </header>
+    </section>
+  )
+}
+
+interface ListCardProps extends OrderProps {
+  target: RouteTarget
+  entries: string[]
+  errors: EntryError[]
   onChange: (entries: string[]) => void
 }
 
-function ListCard({ target, entries, errors, canMoveUp, canMoveDown, onMove, onChange }: ListCardProps) {
+function ListCard({ target, entries, errors, onChange, ...order }: ListCardProps) {
   const t = useT()
   const count = entries.filter((e) => e.trim() && !e.trim().startsWith('#')).length
   const rows = Math.min(MAX_ROWS, Math.max(MIN_ROWS, entries.length + 1))
+  const { card, handle } = useSortableCard(target)
 
   return (
-    <section className={styles.card} data-target={target}>
-      <header className={styles.cardHeader}>
+    <section className={styles.card} data-target={target} {...card}>
+      <header className={styles.cardHeader} {...handle}>
         <span className={styles.dot} />
         <h3>{t.routingProfile.targets[target]}</h3>
         <span className={styles.targetHint}>{t.routingProfile.targetHints[target]}</span>
         <span className={`${styles.count} mono`}>{t.routingProfile.entries(count)}</span>
         <span className={styles.spacer} />
-        <Button icon variant="plain" disabled={!canMoveUp} onClick={() => onMove(-1)} title={t.routingProfile.moveUp} aria-label={t.routingProfile.moveUp}>
-          <ChevronUp size={15} />
-        </Button>
-        <Button icon variant="plain" disabled={!canMoveDown} onClick={() => onMove(1)} title={t.routingProfile.moveDown} aria-label={t.routingProfile.moveDown}>
-          <ChevronDown size={15} />
-        </Button>
+        <MoveButtons {...order} />
       </header>
       <textarea
         className={`${styles.entries} mono`}

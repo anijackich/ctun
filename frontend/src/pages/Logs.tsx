@@ -8,10 +8,10 @@ import { FilterMenu } from '../components/FilterMenu'
 import { useFormat, useT } from '../i18n'
 import { backend } from '../lib/backend'
 import type { LogLevel, LogLine } from '../lib/types'
+import { useStoredState } from '../lib/useStoredState'
 import styles from './Logs.module.css'
 
 const MAX_LINES = 2000
-const WRAP_KEY = 'ctun.logs.wrap'
 const FOLLOW_THRESHOLD_PX = 24
 
 const LEVELS = ['all', 'info', 'warning', 'error'] as const
@@ -55,25 +55,6 @@ function useLogLines() {
   return { lines, clear }
 }
 
-function useWrapPreference() {
-  const [wrap, setWrap] = useState(() => {
-    try {
-      return localStorage.getItem(WRAP_KEY) !== 'false'
-    } catch {
-      return true
-    }
-  })
-  const toggle = () =>
-    setWrap((current) => {
-      try {
-        localStorage.setItem(WRAP_KEY, String(!current))
-      } catch {
-      }
-      return !current
-    })
-  return [wrap, toggle] as const
-}
-
 export function Logs() {
   const t = useT()
   const format = useFormat()
@@ -84,7 +65,7 @@ export function Logs() {
   const deferredQuery = useDeferredValue(query.trim().toLowerCase())
   const listRef = useRef<HTMLDivElement>(null)
   const [following, setFollowing] = useState(true)
-  const [wrap, toggleWrap] = useWrapPreference()
+  const [wrap, setWrap] = useStoredState('ctun.logs.wrap', true, (v): v is boolean => typeof v === 'boolean')
 
   const visible = useMemo(
     () =>
@@ -143,7 +124,7 @@ export function Logs() {
           variant="plain"
           className={styles.toggle}
           aria-pressed={wrap}
-          onClick={toggleWrap}
+          onClick={() => setWrap(!wrap)}
           title={t.logs.wrap}
           aria-label={t.logs.wrap}
         >
@@ -153,7 +134,7 @@ export function Logs() {
           <Trash2 size={15} />
         </Button>
       </PageHeader>
-      <div className={styles.body}>
+      <div className={`${styles.body} enter`}>
         {visible.length === 0 ? (
           <PageEmpty>{lines.length === 0 ? t.logs.empty : t.common.noMatch}</PageEmpty>
         ) : (

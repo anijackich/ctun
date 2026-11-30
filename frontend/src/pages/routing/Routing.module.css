@@ -56,13 +56,6 @@
   align-self: center;
 }
 
-.headingHint {
-  margin-left: 6px;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--text-tertiary);
-}
-
 .spacer {
   flex: 1;
 }
@@ -122,7 +115,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 32px 128px minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: 32px 128px minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   min-height: 32px;
@@ -133,7 +126,7 @@
 }
 
 .table[data-live] .row {
-  grid-template-columns: 32px 128px minmax(0, 2fr) minmax(0, 1fr) 56px 96px 32px;
+  grid-template-columns: 32px 128px minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 56px 96px;
 }
 
 .row + .row {
@@ -145,11 +138,6 @@
   font-size: 11px;
   font-weight: 600;
   color: var(--text-secondary);
-}
-
-.row[data-disabled] > :not(button) {
-  opacity: 0.4;
-  text-decoration: line-through;
 }
 
 .index {
@@ -167,7 +155,8 @@
 }
 
 .payload,
-.target {
+.target,
+.source {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -175,6 +164,15 @@
 
 .payload {
   font-size: 12px;
+}
+
+.source {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.source[data-origin='subscription'] {
+  color: var(--orange);
 }
 
 .target[data-kind='direct'] {

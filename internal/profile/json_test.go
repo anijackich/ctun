@@ -90,7 +90,7 @@ func TestXrayRealityXHTTPMapping(t *testing.T) {
 		t.Fatal(err)
 	}
 	p := layer.Proxies[0]
-	if got := Describe(p); got != "VLESS · Reality · xhttp" {
+	if got := Describe(p); got != "VLESS · xhttp · Reality" {
 		t.Errorf("describe = %q", got)
 	}
 	if p["servername"] != "www.example.com" || p["client-fingerprint"] != "chrome" {

@@ -108,6 +108,8 @@ func userRouting(p routing.Profile, layer *config.Profile) *config.Routing {
 		Providers: c.Providers,
 		Final:     c.Final,
 		ProxyLAN:  c.ProxyLAN,
+
+		SubscriptionAt: c.SubscriptionAt,
 	}
 }
 

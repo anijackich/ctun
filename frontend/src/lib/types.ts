@@ -176,7 +176,7 @@ export interface Rule {
   target: string
   hits: number
   lastHit: number
-  disabled: boolean
+  origin: '' | 'profile' | 'subscription'
 }
 
 export interface RuleSet {
@@ -192,13 +192,18 @@ export interface Routing {
   live: boolean
   rules: Rule[]
   ruleSets: RuleSet[]
+  profile: string
+  subscription: string
 }
 
 export type RouteTarget = 'block' | 'direct' | 'proxy'
 
+export type ListTarget = RouteTarget | 'subscription'
+
 export interface RouteList {
-  target: RouteTarget
+  target: ListTarget
   entries: string[]
+  disabled: boolean
 }
 
 export interface RoutingProfile {

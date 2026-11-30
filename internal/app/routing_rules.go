@@ -15,14 +15,19 @@ import (
 const ruleSetUpdateTimeout = time.Minute
 
 type RuleView struct {
-	Index    int    `json:"index"`
-	Type     string `json:"type"`
-	Payload  string `json:"payload"`
-	Target   string `json:"target"`
-	Hits     uint64 `json:"hits"`
-	LastHit  int64  `json:"lastHit"`
-	Disabled bool   `json:"disabled"`
+	Index   int    `json:"index"`
+	Type    string `json:"type"`
+	Payload string `json:"payload"`
+	Target  string `json:"target"`
+	Hits    uint64 `json:"hits"`
+	LastHit int64  `json:"lastHit"`
+	Origin  string `json:"origin"`
 }
+
+const (
+	originProfile      = "profile"
+	originSubscription = "subscription"
+)
 
 type RuleSetView struct {
 	Name      string `json:"name"`
@@ -37,28 +42,54 @@ type RoutingView struct {
 	Live     bool          `json:"live"`
 	Rules    []RuleView    `json:"rules"`
 	RuleSets []RuleSetView `json:"ruleSets"`
+
+	Profile      string `json:"profile"`
+	Subscription string `json:"subscription"`
 }
 
 func (s *RoutingService) Routing() (RoutingView, error) {
-	if client, _ := s.core.running(); client != nil {
-		return liveRouting(client)
-	}
-	id := s.profiles.ActiveID()
-	if id == "" {
-		return RoutingView{Rules: []RuleView{}, RuleSets: []RuleSetView{}}, nil
-	}
-	layer, err := s.profiles.Layer(id)
+	configured, subscription, err := s.configured()
 	if err != nil {
 		return RoutingView{}, err
 	}
-	rules, providers := config.Rules(layer, userRouting(s.routes.Active(), layer))
-	return configuredRouting(rules, providers), nil
+	var view RoutingView
+	switch client, _ := s.core.running(); {
+	case client != nil:
+		if view, err = liveRouting(client); err != nil {
+			return RoutingView{}, err
+		}
+	case configured != nil:
+		view = configuredRouting(configured.Rules, configured.Providers)
+	default:
+		return RoutingView{Rules: []RuleView{}, RuleSets: []RuleSetView{}}, nil
+	}
+	if configured != nil && len(configured.Rules) == len(view.Rules) {
+		for i := range view.Rules {
+			view.Rules[i].Origin = originProfile
+			if i >= configured.Own[0] && i < configured.Own[1] {
+				view.Rules[i].Origin = originSubscription
+			}
+		}
+	}
+	view.Profile, view.Subscription = s.routes.Active().Name, subscription
+	return view, nil
 }
 
-func (s *RoutingService) SetRuleDisabled(index int, disabled bool) error {
-	return s.core.withClient(func(ctx context.Context, c *core.Client) error {
-		return c.SetRuleDisabled(ctx, index, disabled)
-	})
+func (s *RoutingService) configured() (*config.RuleList, string, error) {
+	id := s.profiles.ActiveID()
+	if id == "" {
+		return nil, "", nil
+	}
+	p, err := s.profiles.Get(id)
+	if err != nil {
+		return nil, "", err
+	}
+	layer, err := s.profiles.Layer(id)
+	if err != nil {
+		return nil, "", err
+	}
+	list := config.Rules(layer, userRouting(s.routes.Active(), layer))
+	return &list, p.Name, nil
 }
 
 func (s *RoutingService) UpdateRuleSet(name string) error {
@@ -90,7 +121,7 @@ func liveRouting(client *core.Client) (RoutingView, error) {
 	for i, r := range rules {
 		view.Rules[i] = RuleView{Index: r.Index, Type: ruleKeyword(r.Type), Payload: r.Payload, Target: r.Proxy}
 		if e := r.Extra; e != nil {
-			view.Rules[i].Hits, view.Rules[i].Disabled = e.HitCount, e.Disabled
+			view.Rules[i].Hits = e.HitCount
 			if !e.HitAt.IsZero() {
 				view.Rules[i].LastHit = e.HitAt.UnixMilli()
 			}
