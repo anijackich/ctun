@@ -2,10 +2,10 @@ import type { StateCreator } from 'zustand'
 import { detectLocale, LOCALES, type Locale } from '../i18n/locale'
 import { backend } from '../lib/backend'
 import { errorMessage } from '../lib/errors'
+import { INSPECTOR_WIDTH, inspectorWidthFor } from '../lib/layout'
 import type { AppSettings, Page, RoutingMode, SettingsPatch, TunnelMode } from '../lib/types'
 import type { AppState } from './app'
 
-const INSPECTOR_WIDTH = { min: 280, default: 320, max: 520 } as const
 const INSPECTOR_COLLAPSE_AT = INSPECTOR_WIDTH.min / 2
 const WIDTH_SAVE_DELAY_MS = 400
 
@@ -68,7 +68,7 @@ export const createUiSlice: StateCreator<AppState, [], [], UiSlice> = (set, get)
         void persist({ inspectorOpen })
       }
       if (!inspectorOpen) return
-      const inspectorWidth = Math.round(Math.min(INSPECTOR_WIDTH.max, Math.max(INSPECTOR_WIDTH.min, width)))
+      const inspectorWidth = Math.round(inspectorWidthFor(width, window.innerWidth))
       set({ inspectorWidth })
       clearTimeout(widthSaveTimer)
       widthSaveTimer = setTimeout(() => void persist({ inspectorWidth }), WIDTH_SAVE_DELAY_MS)

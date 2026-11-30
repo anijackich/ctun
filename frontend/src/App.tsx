@@ -4,6 +4,7 @@ import { NavRail } from './components/NavRail'
 import { Notice } from './components/Notice'
 import { ResizeHandle } from './components/ResizeHandle'
 import { useT } from './i18n'
+import { inspectorWidthFor } from './lib/layout'
 import { looksLikeImport } from './lib/url'
 import { useAccent } from './lib/useAccent'
 import { Connections } from './pages/Connections'
@@ -24,12 +25,20 @@ export function App() {
   const inspectorWidth = useApp((s) => s.inspectorWidth)
   const setInspectorWidth = useApp((s) => s.setInspectorWidth)
   const [resizing, setResizing] = useState(false)
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth)
+  const panelWidth = inspectorWidthFor(inspectorWidth, windowWidth)
   const importText = useApp((s) => s.importText)
   useAccent()
 
   useEffect(() => {
     const cleanup = useApp.getState().init()
     return () => void cleanup.then((off) => off())
+  }, [])
+
+  useEffect(() => {
+    const onResize = () => setWindowWidth(window.innerWidth)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
   }, [])
 
   useEffect(() => {
@@ -62,11 +71,11 @@ export function App() {
         className={styles.inspectorSlot}
         data-open={inspectorOpen || undefined}
         data-resizing={resizing || undefined}
-        style={{ '--inspector-width': `${inspectorWidth}px` } as CSSProperties}
+        style={{ '--inspector-width': `${panelWidth}px` } as CSSProperties}
       >
         {inspectorOpen && (
           <ResizeHandle
-            size={inspectorWidth}
+            size={panelWidth}
             onResize={setInspectorWidth}
             onResizingChange={setResizing}
             label={t.inspector.resize}
