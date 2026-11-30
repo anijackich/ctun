@@ -3,7 +3,7 @@ import { detectLocale, LOCALES, type Locale } from '../i18n/locale'
 import { backend } from '../lib/backend'
 import { errorMessage } from '../lib/errors'
 import { INSPECTOR_WIDTH, inspectorWidthFor } from '../lib/layout'
-import type { AppSettings, Page, RoutingMode, SettingsPatch, TunnelMode } from '../lib/types'
+import type { AppSettings, Page, SettingsPatch, TunnelMode } from '../lib/types'
 import type { AppState } from './app'
 
 const INSPECTOR_COLLAPSE_AT = INSPECTOR_WIDTH.min / 2
@@ -20,7 +20,6 @@ export interface UiSlice {
   navigate: (page: Page) => void
   updateSettings: (patch: SettingsPatch) => void
   setTunnelMode: (mode: TunnelMode) => void
-  setRoutingMode: (mode: RoutingMode) => void
   setLocale: (locale: Locale) => void
   setInspectorWidth: (width: number) => void
   toggleInspector: () => void
@@ -55,7 +54,6 @@ export const createUiSlice: StateCreator<AppState, [], [], UiSlice> = (set, get)
     },
 
     setTunnelMode: (tunnelMode) => get().updateSettings({ tunnelMode }),
-    setRoutingMode: (routingMode) => get().updateSettings({ routingMode }),
     setLocale: (locale) => {
       set({ locale })
       get().updateSettings({ locale })

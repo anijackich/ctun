@@ -1,4 +1,4 @@
-mode: global
+mode: rule
 log-level: info
 find-process-mode: always
 ipv6: false

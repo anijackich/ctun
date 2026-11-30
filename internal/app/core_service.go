@@ -306,14 +306,6 @@ func (s *CoreService) reload() error {
 	return client.CloseConnections(ctx)
 }
 
-func (s *CoreService) applyRoutingMode(mode settings.RoutingMode) error {
-	err := s.withClient(func(ctx context.Context, c *core.Client) error { return c.SetMode(ctx, string(mode)) })
-	if errors.Is(err, errNotRunning) {
-		return nil
-	}
-	return err
-}
-
 func (s *CoreService) running() (*core.Client, runtimeCreds) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

@@ -1,7 +1,6 @@
 import { System } from '@wailsio/runtime'
 import { useEffect, useState } from 'react'
 import { Button } from '../components/Button'
-import { ConfirmDialog } from '../components/ConfirmDialog'
 import { FormRow, FormSection } from '../components/Form'
 import { NumberInput } from '../components/NumberInput'
 import { PageHeader } from '../components/PageHeader'
@@ -17,7 +16,7 @@ import {
   THEMES,
   TRAY_ICONS,
   TUN_STACKS,
-  type AppSettings,
+  TUNNEL_MODES,
 } from '../lib/types'
 import { useApp } from '../store/app'
 import { DnsSection } from './DnsSection'
@@ -33,6 +32,7 @@ export function Settings() {
   const locale = useApp((s) => s.locale)
   const settings = useApp((s) => s.settings)
   const setLocale = useApp((s) => s.setLocale)
+  const setTunnelMode = useApp((s) => s.setTunnelMode)
   const updateSettings = useApp((s) => s.updateSettings)
   const autoActive = useApp((s) => {
     const groups = s.activeProfileId ? s.groups[s.activeProfileId] : undefined
@@ -47,6 +47,14 @@ export function Settings() {
       <div className={`${styles.content} enter`}>
         <FormSection title={t.settings.general}>
           <AppVersionRow />
+          <FormRow label={t.connection.mode}>
+            <Select
+              aria-label={t.connection.mode}
+              value={settings.tunnelMode}
+              options={TUNNEL_MODES.map((value) => ({ value, label: t.connection.tunnel[value] }))}
+              onChange={setTunnelMode}
+            />
+          </FormRow>
           <FormRow label={t.settings.language}>
             <Select
               aria-label={t.settings.language}
@@ -112,14 +120,6 @@ export function Settings() {
               onCommit={(mixedPort) => updateSettings({ mixedPort })}
             />
           </FormRow>
-          <FormRow label={t.settings.password} hint={t.settings.passwordHint}>
-            <Switch
-              checked={settings.portAuth}
-              onCheckedChange={(portAuth) => updateSettings({ portAuth })}
-              aria-label={t.settings.password}
-            />
-          </FormRow>
-          <SystemProxyRow settings={settings} />
         </FormSection>
 
         <FormSection title={t.settings.tun}>
@@ -189,45 +189,6 @@ function CoreVersionRow() {
   return (
     <FormRow label="mihomo" hint={t.settings.coreHint}>
       <span className="selectable mono">{version === undefined ? '' : version || t.settings.coreMissing}</span>
-    </FormRow>
-  )
-}
-
-function SystemProxyRow({ settings }: { settings: AppSettings }) {
-  const t = useT()
-  const updateSettings = useApp((s) => s.updateSettings)
-  const [supported, setSupported] = useState(true)
-  const [confirming, setConfirming] = useState(false)
-
-  useEffect(() => {
-    void backend.systemProxySupported().then(setSupported, () => setSupported(false))
-  }, [])
-
-  const hint = !supported
-    ? t.settings.systemProxyUnsupported
-    : settings.tunnelMode === 'tun'
-      ? t.settings.systemProxyTun
-      : t.settings.systemProxyHint
-
-  return (
-    <FormRow label={t.settings.systemProxy} hint={hint}>
-      <Switch
-        checked={supported && settings.systemProxy}
-        disabled={!supported}
-        // Turning it on drops the port password, which exposes the exit IP: ask first.
-        onCheckedChange={(on) =>
-          on && settings.portAuth ? setConfirming(true) : updateSettings({ systemProxy: on })
-        }
-        aria-label={t.settings.systemProxy}
-      />
-      <ConfirmDialog
-        open={confirming}
-        onOpenChange={setConfirming}
-        title={t.settings.systemProxyConfirmTitle}
-        body={t.settings.systemProxyConfirmBody}
-        confirm={t.settings.systemProxyConfirm}
-        onConfirm={() => updateSettings({ systemProxy: true })}
-      />
     </FormRow>
   )
 }

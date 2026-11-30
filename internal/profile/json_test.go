@@ -118,10 +118,9 @@ func checkWithCore(t *testing.T, layer *config.Profile) {
 		return
 	}
 	cfg, err := config.Build(config.Options{
-		RoutingMode: "rule",
-		LogLevel:    "warning",
-		Controller:  config.Controller{Addr: "127.0.0.1:1", Secret: "x"},
-		Profile:     layer,
+		LogLevel:   "warning",
+		Controller: config.Controller{Addr: "127.0.0.1:1", Secret: "x"},
+		Profile:    layer,
 	})
 	if err != nil {
 		t.Fatal(err)

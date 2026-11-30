@@ -82,7 +82,7 @@ func TestStagedConfigUsesActiveProfileAndPrivateFile(t *testing.T) {
 	for _, want := range []string{
 		"secret: " + creds.secret,
 		"external-controller: " + creds.controllerAddr,
-		"- ctun:" + creds.password,
+		"mixed-port: 7890",
 		"name: PROXY",
 		"server: 127.0.0.1",
 	} {
@@ -103,23 +103,14 @@ func TestRuntimeCredsAreFreshAndLoopbackOnly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if first.secret == second.secret || first.password == second.password {
+	if first.secret == second.secret {
 		t.Error("secrets must change on every launch")
 	}
 	if !strings.HasPrefix(first.controllerAddr, "127.0.0.1:") {
 		t.Errorf("controller must be loopback-only, got %s", first.controllerAddr)
 	}
-	if got := first.proxyURL(); !strings.HasPrefix(got, "http://ctun:") || !strings.HasSuffix(got, "@127.0.0.1:7890") {
+	if got := first.proxyURL(); got != "http://127.0.0.1:7890" {
 		t.Errorf("proxy URL = %q", got)
-	}
-
-	opts.PortAuth = false
-	anon, err := newRuntimeCreds(opts)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if anon.password != "" || anon.proxyURL() != "http://127.0.0.1:7890" {
-		t.Errorf("anonymous creds = %+v", anon)
 	}
 }
 
@@ -139,7 +130,7 @@ func TestTUNConfigOpensNoPortAndNeedsHelper(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if creds.port != 0 || creds.password != "" || creds.proxyURL() != "" {
+	if creds.port != 0 || creds.proxyURL() != "" {
 		t.Fatalf("TUN must not open a local proxy: %+v", creds)
 	}
 	cfg, _, err := s.buildConfig(s.settings.Get(), creds)

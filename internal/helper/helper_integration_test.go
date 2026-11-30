@@ -69,9 +69,8 @@ func newFixture(t *testing.T, allowed uint32) *fixture {
 
 	addr := net.JoinHostPort("127.0.0.1", strconv.Itoa(freePort(t)))
 	cfg, err := config.Build(config.Options{
-		RoutingMode: "rule",
-		LogLevel:    "info",
-		Controller:  config.Controller{Addr: addr, Secret: "secret"},
+		LogLevel:   "info",
+		Controller: config.Controller{Addr: addr, Secret: "secret"},
 	})
 	if err != nil {
 		t.Fatal(err)

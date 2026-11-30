@@ -40,11 +40,9 @@ func startCore(t *testing.T, onChange func(core.Event)) (*core.Supervisor, *core
 	dir := t.TempDir()
 	addr := net.JoinHostPort("127.0.0.1", strconv.Itoa(freePort(t)))
 	cfg, err := config.Build(config.Options{
-		RoutingMode: "rule",
-		LogLevel:    "info",
-		MixedPort:   freePort(t),
-		Auth:        &config.Credentials{User: "ctun", Password: "test"},
-		Controller:  config.Controller{Addr: addr, Secret: "secret"},
+		LogLevel:   "info",
+		MixedPort:  freePort(t),
+		Controller: config.Controller{Addr: addr, Secret: "secret"},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -80,9 +78,6 @@ func TestCoreLifecycle(t *testing.T) {
 
 	if v, err := client.Version(context.Background()); err != nil || v == "" {
 		t.Fatalf("Version() = %q, %v", v, err)
-	}
-	if err := client.SetMode(context.Background(), "global"); err != nil {
-		t.Fatal(err)
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)

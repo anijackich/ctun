@@ -35,6 +35,8 @@ type TrafficEvent struct {
 type StatsEvent struct {
 	Connections int    `json:"connections"`
 	Memory      uint64 `json:"memory"`
+	AppMemory   uint64 `json:"appMemory"`
+	TotalMemory uint64 `json:"totalMemory"`
 }
 
 type LatencyEvent struct {

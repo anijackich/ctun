@@ -1,17 +1,16 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Card } from '../../components/Card'
-import { CopyButton, CopyText } from '../../components/CopyButton'
+import { CopyText } from '../../components/CopyButton'
 import { Latency } from '../../components/Latency'
 import { PageHeader } from '../../components/PageHeader'
 import { Protocol } from '../../components/Protocol'
 import { Sparkline } from '../../components/Sparkline'
 import { useFormat, useT } from '../../i18n'
-import { backend } from '../../lib/backend'
 import { countryFlag, GENERIC_FLAG, parseServerName } from '../../lib/flag'
 import { useApp } from '../../store/app'
 import { TRAFFIC_HISTORY } from '../../store/core'
-import { useActiveNode, useTunnelMode } from '../../store/selectors'
+import { useActiveNode } from '../../store/selectors'
 import { ConnectionCard } from './ConnectionCard'
 import styles from './Dashboard.module.css'
 
@@ -32,7 +31,7 @@ export function Dashboard() {
             <ExitNodeCard />
           </div>
           <div className="enter" style={{ animationDelay: '160ms' }}>
-            <SessionCard />
+            <MemoryCard />
           </div>
         </div>
       </div>
@@ -109,30 +108,32 @@ function ExitNodeCard() {
   )
 }
 
-function SessionCard() {
+function MemoryCard() {
   const t = useT()
   const format = useFormat()
   const session = useApp((s) => s.session)
   const running = useApp((s) => s.status === 'running')
-  const tunnelMode = useTunnelMode()
-  const port = useApp((s) => s.settings?.mixedPort)
+  const total = session.totalMemory
+  const share = (bytes: number) => `${total > 0 ? (bytes / total) * 100 : 0}%`
 
   return (
-    <Card title={t.connection.mode}>
-      <div className={styles.modeBadge}>{t.connection.tunnel[tunnelMode]}</div>
-      <dl className={styles.facts}>
-        {tunnelMode === 'proxy' && (
+    <Card title={t.dashboard.memory}>
+      <div className={styles.memoryBar}>
+        {running && (
           <>
-            <dt>{t.dashboard.proxyAddress}</dt>
-            <dd className={styles.proxyAddress}>
-              <span className="mono selectable">127.0.0.1:{port}</span>
-              {running && <CopyButton text={backend.proxyURL} label={t.dashboard.copyProxy} />}
-            </dd>
+            <span className={styles.memoryApp} style={{ width: share(session.appMemory) }} />
+            <span className={styles.memoryCore} style={{ width: share(session.memory) }} />
           </>
         )}
-        <dt>{t.dashboard.connections}</dt>
-        <dd className="mono tabular">{running ? session.connections : '—'}</dd>
-        <dt>{t.dashboard.memory}</dt>
+      </div>
+      <dl className={styles.facts}>
+        <dt className={styles.legend} data-part="app">
+          {t.dashboard.memoryApp}
+        </dt>
+        <dd className="mono tabular">{running ? format.bytes(session.appMemory) : '—'}</dd>
+        <dt className={styles.legend} data-part="core">
+          {t.dashboard.memoryCore}
+        </dt>
         <dd className="mono tabular">{running ? format.bytes(session.memory) : '—'}</dd>
       </dl>
     </Card>

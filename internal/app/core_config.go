@@ -16,13 +16,10 @@ import (
 	"ctun/internal/settings"
 )
 
-const proxyUser = "ctun"
-
 type runtimeCreds struct {
 	controllerAddr string
 	secret         string
 	port           int
-	password       string
 }
 
 func newRuntimeCreds(opts settings.Settings) (runtimeCreds, error) {
@@ -39,11 +36,6 @@ func newRuntimeCreds(opts settings.Settings) (runtimeCreds, error) {
 		return rt, nil
 	}
 	rt.port = opts.MixedPort
-	if opts.PortAuth {
-		if rt.password, err = randomToken(); err != nil {
-			return runtimeCreds{}, err
-		}
-	}
 	return rt, nil
 }
 
@@ -52,9 +44,6 @@ func (r runtimeCreds) proxyURL() string {
 		return ""
 	}
 	u := url.URL{Scheme: "http", Host: net.JoinHostPort("127.0.0.1", strconv.Itoa(r.port))}
-	if r.password != "" {
-		u.User = url.UserPassword(proxyUser, r.password)
-	}
 	return u.String()
 }
 
@@ -73,13 +62,11 @@ func (s *CoreService) buildConfig(opts settings.Settings, creds runtimeCreds) ([
 	}
 
 	cfgOpts := config.Options{
-		RoutingMode:    string(opts.RoutingMode),
-		LogLevel:       opts.LogLevel,
-		MixedPort:      creds.port,
-		AllowAnonymous: creds.password == "" && creds.port != 0,
-		Controller:     config.Controller{Addr: creds.controllerAddr, Secret: creds.secret},
-		Profile:        layer,
-		Routing:        userRouting(s.routes.Active(), layer),
+		LogLevel:   opts.LogLevel,
+		MixedPort:  creds.port,
+		Controller: config.Controller{Addr: creds.controllerAddr, Secret: creds.secret},
+		Profile:    layer,
+		Routing:    userRouting(s.routes.Active(), layer),
 		DNS: config.DNS{
 			Nameservers: opts.DNS.Nameservers,
 			Direct:      opts.DNS.Direct,
@@ -88,9 +75,6 @@ func (s *CoreService) buildConfig(opts settings.Settings, creds runtimeCreds) ([
 		},
 		AutoServer: s.autoServer(id),
 	}
-	if creds.password != "" {
-		cfgOpts.Auth = &config.Credentials{User: proxyUser, Password: creds.password}
-	}
 	if opts.TunnelMode == settings.TunnelTUN {
 		cfgOpts.TUN = &config.TUN{Stack: opts.TunStack}
 	}
@@ -98,7 +82,7 @@ func (s *CoreService) buildConfig(opts settings.Settings, creds runtimeCreds) ([
 	if err != nil {
 		return nil, nil, s.fail(CodeCoreFailed, err)
 	}
-	slog.Info("core config built", "mode", opts.TunnelMode, "routing", opts.RoutingMode, "subscription", p.Name)
+	slog.Info("core config built", "mode", opts.TunnelMode, "subscription", p.Name)
 	return cfg, p.Selected, nil
 }
 

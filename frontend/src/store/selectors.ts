@@ -13,4 +13,3 @@ export const useActiveNode = () =>
   })
 
 export const useTunnelMode = () => useApp((s) => s.settings?.tunnelMode ?? 'tun')
-export const useRoutingMode = () => useApp((s) => s.settings?.routingMode ?? 'rule')

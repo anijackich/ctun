@@ -3,10 +3,24 @@ package app
 import (
 	"context"
 	"log/slog"
+	"os"
+	"sync"
 	"time"
+
+	"github.com/metacubex/mihomo/component/memory"
 
 	"ctun/internal/core"
 )
+
+var systemMemory = sync.OnceValue(totalMemory)
+
+func appMemory() uint64 {
+	info, err := memory.GetMemoryInfo(int32(os.Getpid()))
+	if err != nil {
+		return 0
+	}
+	return info.RSS
+}
 
 const statsInterval = time.Second
 
@@ -39,8 +53,13 @@ func (s *CoreService) streamStats(ctx context.Context, client *core.Client) {
 			continue
 		}
 		s.mu.Lock()
-		memory := s.memory
+		coreMemory := s.memory
 		s.mu.Unlock()
-		emit(EventStats, StatsEvent{Connections: len(snap.Connections), Memory: memory})
+		emit(EventStats, StatsEvent{
+			Connections: len(snap.Connections),
+			Memory:      coreMemory,
+			AppMemory:   appMemory(),
+			TotalMemory: systemMemory(),
+		})
 	}
 }

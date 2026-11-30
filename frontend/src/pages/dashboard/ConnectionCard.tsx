@@ -1,12 +1,11 @@
 import { Button } from '../../components/Button'
-import { Segmented } from '../../components/Segmented'
 import { TunnelButton } from '../../components/TunnelButton'
 import { useT } from '../../i18n'
 import { formatUptime } from '../../lib/format'
-import { ROUTING_MODES, TUNNEL_MODES, type CoreErrorCode, type Traffic } from '../../lib/types'
+import type { CoreErrorCode, Traffic } from '../../lib/types'
 import { useNow } from '../../lib/useNow'
 import { useApp } from '../../store/app'
-import { useActiveNode, useActiveProfile, useRoutingMode, useTunnelMode } from '../../store/selectors'
+import { useActiveNode, useActiveProfile, useTunnelMode } from '../../store/selectors'
 import styles from './Dashboard.module.css'
 
 const FULL_SCALE = Math.log10(1 + 20 * 1024)
@@ -19,14 +18,11 @@ export function ConnectionCard() {
   const status = useApp((s) => s.status)
   const startedAt = useApp((s) => s.startedAt)
   const tunnelMode = useTunnelMode()
-  const routingMode = useRoutingMode()
   const error = useApp((s) => s.error)
   const installing = useApp((s) => s.helperBusy)
   const shown = installing ? 'starting' : status
   const latest = useApp((s) => s.traffic.at(-1))
   const toggleConnection = useApp((s) => s.toggleConnection)
-  const setTunnelMode = useApp((s) => s.setTunnelMode)
-  const setRoutingMode = useApp((s) => s.setRoutingMode)
   const profile = useActiveProfile()
   const node = useActiveNode()
   const now = useNow(1000, status === 'running')
@@ -44,6 +40,7 @@ export function ConnectionCard() {
       <div className={styles.connectionBody}>
         <div className={styles.statusLine}>
           <span className={styles.statusTitle}>{t.status[shown]}</span>
+          <span className={styles.modeBadge}>{t.connection.tunnel[tunnelMode]}</span>
           {running && startedAt && (
             <span className={`${styles.uptime} mono tabular`}>{formatUptime(now - startedAt)}</span>
           )}
@@ -55,20 +52,6 @@ export function ConnectionCard() {
           )}
         </div>
         {error && <CoreErrorLine code={error.code} message={error.message} />}
-        <div className={styles.controls}>
-          <Segmented
-            aria-label={t.connection.mode}
-            value={tunnelMode}
-            options={TUNNEL_MODES.map((value) => ({ value, label: t.connection.tunnel[value] }))}
-            onChange={setTunnelMode}
-          />
-          <Segmented
-            aria-label={t.connection.routing}
-            value={routingMode}
-            options={ROUTING_MODES.map((value) => ({ value, label: t.connection.routes[value] }))}
-            onChange={setRoutingMode}
-          />
-        </div>
       </div>
     </section>
   )

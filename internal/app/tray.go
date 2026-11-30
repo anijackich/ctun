@@ -262,16 +262,6 @@ func (t *Tray) build(st traySnapshot) {
 	}
 
 	routing := m.AddSubmenu(tx.routing)
-	for _, mode := range []struct {
-		value settings.RoutingMode
-		label string
-	}{{settings.RoutingRule, tx.rule}, {settings.RoutingGlobal, tx.global}, {settings.RoutingDirect, tx.direct}} {
-		routing.AddRadio(mode.label, st.settings.RoutingMode == mode.value).OnClick(t.do(func() error {
-			_, err := t.settings.Update(SettingsPatch{RoutingMode: &mode.value})
-			return err
-		}))
-	}
-	routing.AddSeparator()
 	for _, r := range st.routes {
 		id := r.Profile.ID
 		routing.AddRadio(r.Profile.Name, r.Active).OnClick(t.do(func() error { return t.routing.ActivateProfile(id) }))
