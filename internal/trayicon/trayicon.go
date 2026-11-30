@@ -40,9 +40,13 @@ func Disconnected() Glyph {
 	return signal(func(int) float64 { return offAlpha })
 }
 
-func Logo() Glyph {
+func Logo(connected bool) Glyph {
+	alpha := 1.0
+	if !connected {
+		alpha = offAlpha
+	}
 	mask := image.NewAlpha(image.Rect(0, 0, size, size))
-	fill(mask, 1, func(p *pen) {
+	fill(mask, alpha, func(p *pen) {
 		p.move(2, 12.2)
 		p.cube(4.8, 7.6, 10.5, 6.6, 15.6, 10.3)
 		p.line(21.6, 5.6)

@@ -74,13 +74,13 @@ func TestTrayIcon(t *testing.T) {
 		st   traySnapshot
 		want trayIcon
 	}{
-		{traySnapshot{state: StatusEvent{Status: core.StatusStopped}, server: "NL 🇳🇱"}, trayIcon{bars: -1}},
+		{traySnapshot{state: StatusEvent{Status: core.StatusStopped}, server: "NL 🇳🇱"}, trayIcon{off: true}},
 		{traySnapshot{state: running}, trayIcon{bars: 4}},
 		{traySnapshot{state: running, delay: delay(90)}, trayIcon{bars: 4}},
 		{traySnapshot{state: running, delay: delay(250)}, trayIcon{bars: 3}},
 		{traySnapshot{state: running, delay: delay(900)}, trayIcon{bars: 1}},
 		{traySnapshot{state: running, delay: delay(0)}, trayIcon{bars: 0}},
-		{traySnapshot{settings: settings.Settings{TrayIcon: settings.TrayIconLogo}}, trayIcon{logo: true}},
+		{traySnapshot{settings: settings.Settings{TrayIcon: settings.TrayIconLogo}}, trayIcon{logo: true, off: true}},
 		{traySnapshot{settings: settings.Settings{TrayIcon: settings.TrayIconLogo}, state: running}, trayIcon{logo: true}},
 	}
 	for _, tc := range cases {
@@ -129,5 +129,9 @@ func TestTrayIconFlag(t *testing.T) {
 		if got := st.icon(); got.flag != want {
 			t.Errorf("%q → %+v, want %q", server, got, want)
 		}
+	}
+	idle := traySnapshot{settings: flag, state: StatusEvent{Status: core.StatusStopped}, server: "NL 🇳🇱"}
+	if got := idle.icon(); got.flag != idleFlag {
+		t.Errorf("disconnected → %+v, want %q", got, idleFlag)
 	}
 }
