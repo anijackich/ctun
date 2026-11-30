@@ -125,6 +125,8 @@
   --fill: rgb(0 0 0 / 0.06);
   --fill-strong: rgb(0 0 0 / 0.12);
   --sheet-backdrop: rgb(0 0 0 / 0.18);
+  --sheet-bg: rgb(240 240 244 / 0.86);
+  --sheet-surface: #ffffff;
 
   --accent: #007aff;
   --on-accent: #ffffff;
@@ -181,6 +183,8 @@
     --fill: #2c2c2e;
     --fill-strong: #3a3a3c;
     --sheet-backdrop: rgb(0 0 0 / 0.35);
+    --sheet-bg: rgb(40 40 42 / 0.86);
+    --sheet-surface: rgb(255 255 255 / 0.06);
 
     --accent: #0a84ff;
     --flag-l-min: 0.5;

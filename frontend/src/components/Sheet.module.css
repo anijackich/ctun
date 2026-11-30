@@ -2,20 +2,31 @@
   position: fixed;
   inset: 0;
   background: var(--sheet-backdrop);
-  animation: fade 0.18s ease-out;
+  animation: fade-in 0.2s var(--ease-out);
+}
+
+.overlay[data-state='closed'] {
+  animation: fade-out 0.16s ease-in forwards;
 }
 
 .sheet {
   position: fixed;
-  top: var(--titlebar-height);
-  left: 50%;
+  inset: 0;
   width: min(460px, calc(100vw - 40px));
+  height: fit-content;
+  margin: auto;
   padding: 20px;
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  background: var(--content-bg);
+  border-radius: var(--radius-lg);
+  background: var(--sheet-bg);
+  backdrop-filter: blur(30px) saturate(1.8);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
   box-shadow: var(--shadow-popover);
-  transform: translateX(-50%);
-  animation: slide 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+  will-change: transform, opacity;
+  animation: sheet-in 0.26s var(--ease-out);
+}
+
+.sheet[data-state='closed'] {
+  animation: sheet-out 0.16s ease-in forwards;
 }
 
 .title {
@@ -33,7 +44,7 @@
   flex-direction: column;
   overflow: hidden;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--sheet-surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -76,16 +87,29 @@
   margin-top: 18px;
 }
 
-@keyframes fade {
+@keyframes fade-in {
   from {
     opacity: 0;
   }
 }
 
-@keyframes slide {
-  from {
-    transform: translate(-50%, -16px);
+@keyframes fade-out {
+  to {
     opacity: 0;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
   }
 }
 

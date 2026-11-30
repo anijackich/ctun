@@ -18,6 +18,7 @@ interface SheetFormProps {
 
 export function SheetForm({ title, submit, pendingLabel, canSubmit, hint, onSubmit, onClose, children }: SheetFormProps) {
   const t = useT()
+  const [open, setOpen] = useState(true)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string>()
 
@@ -28,7 +29,7 @@ export function SheetForm({ title, submit, pendingLabel, canSubmit, hint, onSubm
     setError(undefined)
     try {
       await onSubmit()
-      onClose()
+      setOpen(false)
     } catch (err) {
       setError(errorMessage(err))
       setPending(false)
@@ -36,10 +37,14 @@ export function SheetForm({ title, submit, pendingLabel, canSubmit, hint, onSubm
   }
 
   return (
-    <Dialog.Root open onOpenChange={(open) => !open && !pending && onClose()}>
+    <Dialog.Root open={open} onOpenChange={(next) => !next && !pending && setOpen(false)}>
       <Dialog.Portal>
         <Dialog.Overlay className={styles.overlay} />
-        <Dialog.Content className={styles.sheet} aria-describedby={undefined}>
+        <Dialog.Content
+          className={styles.sheet}
+          aria-describedby={undefined}
+          onAnimationEnd={(e) => !open && e.target === e.currentTarget && onClose()}
+        >
           <form onSubmit={(e) => void send(e)}>
             <Dialog.Title className={styles.title}>{title}</Dialog.Title>
             <fieldset className={styles.fields} disabled={pending}>
