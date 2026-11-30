@@ -1,0 +1,76 @@
+name: Bug report
+description: Something in ctun doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!CAUTION]
+        > A subscription link is a password to your VPN account. Remove links, tokens, UUIDs,
+        > server addresses and passwords from everything you paste here, including logs and
+        > screenshots. Server names are fine.
+
+  - type: input
+    id: version
+    attributes:
+      label: ctun version
+      description: Settings → ctun
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux
+        - Windows
+    validations:
+      required: true
+
+  - type: input
+    id: os-version
+    attributes:
+      label: OS version
+      placeholder: macOS 26.1
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Add a subscription
+        2. Connect in TUN mode
+        3. …
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        The Logs page in ctun, or `~/Library/Logs/ctun/ctun.log` on macOS.
+        Check them for links, UUIDs and addresses before pasting.
+      render: text
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I removed subscription links, tokens, UUIDs and server addresses from this report.
+          required: true
