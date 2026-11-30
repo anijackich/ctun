@@ -38,6 +38,8 @@ jobs:
               - '!.github/ISSUE_TEMPLATE/**'
               - '!.github/release.yml'
               - '!.github/dependabot.yml'
+              - '!.github/labeler.yml'
+              - '!.github/workflows/labeler.yml'
 
   check:
     needs: changes
