@@ -9,6 +9,7 @@ export const ru: Messages = {
   units: { bytes: ['Б', 'КБ', 'МБ', 'ГБ', 'ТБ'], perSecond: '/с', ms: 'мс' },
 
   common: {
+    copied: 'Скопировано',
     checking: 'Проверка…',
     cancel: 'Отменить',
     save: 'Сохранить',
@@ -51,6 +52,8 @@ export const ru: Messages = {
     exitNode: 'Выходной узел',
     proxyAddress: 'Прокси',
     exitIp: 'Выходной IP',
+    exitLocation: 'Местоположение',
+    copyIp: 'Скопировать IP',
     exitLookup: 'определение…',
     copyProxy: 'Скопировать адрес прокси с паролем',
     latency: 'Задержка',

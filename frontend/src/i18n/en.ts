@@ -2,6 +2,7 @@ export const en = {
   units: { bytes: ['B', 'KB', 'MB', 'GB', 'TB'], perSecond: '/s', ms: 'ms' },
 
   common: {
+    copied: 'Copied',
     checking: 'Checking…',
     cancel: 'Cancel',
     save: 'Save',
@@ -44,6 +45,8 @@ export const en = {
     exitNode: 'Exit node',
     proxyAddress: 'Proxy',
     exitIp: 'Exit IP',
+    exitLocation: 'Exit location',
+    copyIp: 'Copy IP',
     exitLookup: 'checking…',
     copyProxy: 'Copy proxy URL with password',
     latency: 'Latency',

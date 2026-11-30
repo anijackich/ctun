@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Card } from '../../components/Card'
-import { CopyButton } from '../../components/CopyButton'
+import { CopyButton, CopyText } from '../../components/CopyButton'
 import { Latency } from '../../components/Latency'
 import { PageHeader } from '../../components/PageHeader'
 import { Protocol } from '../../components/Protocol'
@@ -87,14 +87,19 @@ function ExitNodeCard() {
           <Latency delay={node?.delay} />
         </dd>
         <dt>{t.dashboard.exitIp}</dt>
-        <dd className={styles.exit}>
+        <dd>
           {exit ? (
-            <>
-              <span className="mono selectable">{exit.ip}</span>
-              <span className={styles.muted} title={exit.org}>
-                {[countryFlag(exit.country), exit.city || exit.country].filter(Boolean).join(' ')}
-              </span>
-            </>
+            <CopyText value={exit.ip} label={t.dashboard.copyIp} />
+          ) : (
+            <span className={styles.muted}>{running ? t.dashboard.exitLookup : '—'}</span>
+          )}
+        </dd>
+        <dt>{t.dashboard.exitLocation}</dt>
+        <dd>
+          {exit ? (
+            <span title={exit.org}>
+              {[countryFlag(exit.country), exit.city || exit.country].filter(Boolean).join(' ')}
+            </span>
           ) : (
             <span className={styles.muted}>{running ? t.dashboard.exitLookup : '—'}</span>
           )}
