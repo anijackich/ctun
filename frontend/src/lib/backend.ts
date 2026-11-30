@@ -30,6 +30,7 @@ import type {
   ExitInfo,
   HelperState,
   LatencySample,
+  ListTarget,
   LogLine,
   NewProfile,
   Profile,
@@ -136,7 +137,13 @@ export const profiles = {
 export const routing = {
   get: () =>
     RoutingService.Routing().then(
-      (v): Routing => ({ live: v.live, rules: v.rules ?? [], ruleSets: v.ruleSets ?? [] }),
+      (v): Routing => ({
+        live: v.live,
+        rules: (v.rules ?? []) as Routing['rules'],
+        ruleSets: v.ruleSets ?? [],
+        profile: v.profile,
+        subscription: v.subscription,
+      }),
     ),
   updateRuleSet: (name: string) => RoutingService.UpdateRuleSet(name),
 
@@ -161,8 +168,9 @@ function toRoutingProfile(v: RoutingProfileView): RoutingProfileState {
       proxyLan: p.proxyLan,
       final: p.final as RouteTarget,
       lists: (p.lists ?? []).map((l) => ({
-        target: l.target as RouteTarget,
+        target: l.target as ListTarget,
         entries: l.entries ?? [],
+        disabled: l.disabled ?? false,
       })),
     },
   }

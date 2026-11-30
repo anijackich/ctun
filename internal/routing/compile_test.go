@@ -101,10 +101,35 @@ func TestNormalizeKeepsOneListPerTarget(t *testing.T) {
 		{Target: Direct, Entries: []string{"dup.com"}},
 		{Target: "bogus"},
 	}, Final: "bogus"}.normalize()
-	if len(p.Lists) != 3 || p.Lists[0].Target != Direct || p.Lists[1].Target != Block || p.Lists[2].Target != Proxy {
+	if len(p.Lists) != 4 || p.Lists[0].Target != Direct || p.Lists[1].Target != Block || p.Lists[2].Target != Proxy || p.Lists[3].Target != Subscription {
 		t.Fatalf("lists = %+v", p.Lists)
 	}
 	if !slices.Equal(p.Lists[0].Entries, []string{"a.com"}) || p.Final != Proxy {
 		t.Fatalf("profile = %+v", p)
+	}
+}
+
+func TestCompileSubscriptionPosition(t *testing.T) {
+	lists := []List{
+		{Target: Block, Entries: []string{"ads.com"}},
+		{Target: Subscription},
+		{Target: Direct, Entries: []string{"local.com"}},
+	}
+	if c := Compile(Profile{Lists: lists}, "PROXY"); c.SubscriptionAt != 1 {
+		t.Errorf("subscription at %d, want 1", c.SubscriptionAt)
+	}
+	lists[1].Disabled = true
+	if c := Compile(Profile{Lists: lists}, "PROXY"); c.SubscriptionAt != -1 {
+		t.Errorf("disabled subscription at %d, want -1", c.SubscriptionAt)
+	}
+	if c := Compile(Profile{}, "PROXY"); c.SubscriptionAt != 0 {
+		t.Errorf("default subscription at %d, want last (0 with no entries)", c.SubscriptionAt)
+	}
+}
+
+func TestNormalizeDropsSubscriptionEntries(t *testing.T) {
+	p := Profile{Lists: []List{{Target: Subscription, Entries: []string{"x.com"}, Disabled: true}}}.normalize()
+	if l := p.Lists[0]; l.Target != Subscription || len(l.Entries) != 0 || !l.Disabled {
+		t.Fatalf("subscription list = %+v", l)
 	}
 }

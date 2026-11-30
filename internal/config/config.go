@@ -127,7 +127,8 @@ func Build(opts Options) ([]byte, error) {
 		doc.Proxies = p.Proxies
 		doc.ProxyProviders = p.ProxyProviders
 		doc.ProxyGroups, _, _ = ownRouting(p)
-		doc.Rules, doc.RuleProviders = Rules(p, opts.Routing)
+		r := Rules(p, opts.Routing)
+		doc.Rules, doc.RuleProviders = r.Rules, r.Providers
 	}
 	if opts.TUN != nil {
 		applyTUN(&doc, opts.TUN)

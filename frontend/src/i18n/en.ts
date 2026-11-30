@@ -106,7 +106,12 @@ export const en = {
     },
     lan: 'Local network direct',
     lanHint: '192.168.x, 10.x, 172.16–31.x, *.local, checked before the lists. Off sends it through the proxy.',
-    then: 'Then the subscription’s own rules, if it has any.',
+    subscriptionRules: {
+      title: 'Subscription rules',
+      on: 'the provider’s own rules, if it has any',
+      off: 'skipped',
+      toggle: 'Use the subscription’s own rules',
+    },
     final: 'Everything else',
     syntaxTitle: 'Syntax',
     syntax: [
@@ -133,7 +138,7 @@ export const en = {
     updated: (when: string) => `updated ${when}`,
     rules: 'Rules',
     search: 'Type, match or target',
-    columns: { type: 'Type', match: 'Match', target: 'Target', hits: 'Hits', lastHit: 'Last hit' },
+    columns: { type: 'Type', match: 'Match', target: 'Target', source: 'Source', hits: 'Hits', lastHit: 'Last hit' },
     reject: 'Block',
     offline: 'Showing the configured rules. Connect to see hit counts and update rule sets.',
     mode: {

@@ -24,6 +24,9 @@ type Compiled struct {
 	Providers map[string]any
 	Final     string
 
+	// SubscriptionAt is the position in Rules for the subscription's own rules; -1 leaves them out.
+	SubscriptionAt int
+
 	ProxyLAN bool
 	Errors   []EntryError
 }
@@ -39,8 +42,15 @@ func Compile(p Profile, proxyGroup string) Compiled {
 		}
 		return proxyGroup
 	}
-	c := Compiled{Providers: map[string]any{}, Final: target(p.Final), ProxyLAN: p.ProxyLAN}
+	c := Compiled{Providers: map[string]any{}, Final: target(p.Final), ProxyLAN: p.ProxyLAN, SubscriptionAt: -1}
 	for _, list := range p.Lists {
+		if list.Disabled {
+			continue
+		}
+		if list.Target == Subscription {
+			c.SubscriptionAt = len(c.Rules)
+			continue
+		}
 		for i, raw := range list.Entries {
 			r, err := parseEntry(raw)
 			if err != nil {

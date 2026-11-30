@@ -28,8 +28,11 @@ function useRouting() {
   return { data, reload }
 }
 
-const matches = (rule: Rule, query: string) =>
-  [rule.type, rule.payload, rule.target].some((field) => field.toLowerCase().includes(query))
+const sourceName = (rule: Rule, data: RoutingData) =>
+  rule.origin === 'subscription' ? data.subscription : rule.origin === 'profile' ? data.profile : ''
+
+const matches = (rule: Rule, data: RoutingData, query: string) =>
+  [rule.type, rule.payload, rule.target, sourceName(rule, data)].some((field) => field.toLowerCase().includes(query))
 
 export function ActiveRules({ query }: { query: string }) {
   const t = useT()
@@ -37,7 +40,7 @@ export function ActiveRules({ query }: { query: string }) {
   const deferredQuery = useDeferredValue(query.trim().toLowerCase())
 
   const rules = useMemo(
-    () => (data && deferredQuery ? data.rules.filter((r) => matches(r, deferredQuery)) : (data?.rules ?? [])),
+    () => (data && deferredQuery ? data.rules.filter((r) => matches(r, data, deferredQuery)) : (data?.rules ?? [])),
     [data, deferredQuery],
   )
 
@@ -56,7 +59,7 @@ export function ActiveRules({ query }: { query: string }) {
             {rules.length === 0 ? (
               <p className={styles.notice}>{t.common.noMatch}</p>
             ) : (
-              <RuleTable rules={rules} live={data.live} />
+              <RuleTable rules={rules} data={data} />
             )}
           </section>
     </div>
@@ -137,10 +140,11 @@ function RuleSets({ sets, live, onUpdated }: { sets: RuleSet[]; live: boolean; o
 
 interface RuleTableProps {
   rules: Rule[]
-  live: boolean
+  data: RoutingData
 }
 
-function RuleTable({ rules, live }: RuleTableProps) {
+function RuleTable({ rules, data }: RuleTableProps) {
+  const { live } = data
   const t = useT()
   const format = useFormat()
   return (
@@ -150,6 +154,7 @@ function RuleTable({ rules, live }: RuleTableProps) {
         <span>{t.routing.columns.type}</span>
         <span>{t.routing.columns.match}</span>
         <span>{t.routing.columns.target}</span>
+        <span>{t.routing.columns.source}</span>
         {live && <span className={styles.num}>{t.routing.columns.hits}</span>}
         {live && <span className={styles.num}>{t.routing.columns.lastHit}</span>}
       </div>
@@ -161,6 +166,9 @@ function RuleTable({ rules, live }: RuleTableProps) {
             {rule.payload}
           </span>
           <Target name={rule.target} />
+          <span className={styles.source} data-origin={rule.origin || undefined} title={sourceName(rule, data)}>
+            {sourceName(rule, data) || '—'}
+          </span>
           {live && <span className={`${styles.num} mono`}>{rule.hits > 0 ? rule.hits.toLocaleString() : '—'}</span>}
           {live && (
             <span className={`${styles.num} ${styles.lastHit}`}>
