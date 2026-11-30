@@ -170,6 +170,8 @@ export const en = {
     expired: 'Expired',
     updated: (when: string) => `updated ${when}`,
     refresh: 'Refresh',
+    showMore: 'Show more',
+    showLess: 'Show less',
     actions: 'Subscription actions',
     removeTitle: (name: string) => `Remove “${name}”?`,
     removeBody: 'The subscription and its saved server choices will be deleted. You can add it again with the link.',

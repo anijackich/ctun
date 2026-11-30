@@ -219,11 +219,50 @@
 
 .announce {
   display: grid;
-  place-items: center;
-  width: 28px;
-  height: 24px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px;
+  padding-top: 7px;
+  border-top: 0.5px solid var(--separator);
   color: var(--text-secondary);
-  cursor: help;
+}
+
+.announce[data-clamped] {
+  cursor: pointer;
+}
+
+.announceText {
+  margin: 0;
+  overflow: hidden;
+  line-height: 16px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  transition: max-height 0.28s var(--ease-out);
+}
+
+.announceText[data-fade] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+.announceToggle {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.announceToggle svg {
+  transition: transform 0.28s var(--ease-out);
+}
+
+.announceToggle[data-expanded] svg {
+  transform: rotate(180deg);
 }
 
 .refresh[data-busy] svg {

@@ -177,6 +177,8 @@ export const ru: Messages = {
     expired: 'Истекла',
     updated: (when) => `обновлено ${when}`,
     refresh: 'Обновить',
+    showMore: 'Развернуть',
+    showLess: 'Свернуть',
     actions: 'Действия с подпиской',
     removeTitle: (name) => `Удалить «${name}»?`,
     removeBody: 'Подписка и выбор серверов будут удалены. Её можно добавить снова по ссылке.',
