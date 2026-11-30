@@ -1,7 +1,6 @@
 package config
 
 import (
-	"errors"
 	"fmt"
 	"slices"
 
@@ -13,20 +12,12 @@ type Controller struct {
 	Secret string
 }
 
-type Credentials struct {
-	User     string
-	Password string
-}
-
 type Options struct {
-	RoutingMode string
-	LogLevel    string
+	LogLevel string
 
 	MixedPort int
 
-	Auth           *Credentials
-	AllowAnonymous bool
-	Controller     Controller
+	Controller Controller
 
 	Profile *Profile
 
@@ -51,8 +42,6 @@ type TUN struct {
 	Stack string
 }
 
-var ErrPortWithoutAuth = errors.New("config: mixed port requires credentials or AllowAnonymous")
-
 type document struct {
 	Mode               string           `yaml:"mode"`
 	LogLevel           string           `yaml:"log-level"`
@@ -61,7 +50,6 @@ type document struct {
 	AllowLAN           bool             `yaml:"allow-lan"`
 	BindAddress        string           `yaml:"bind-address,omitempty"`
 	MixedPort          int              `yaml:"mixed-port,omitempty"`
-	Authentication     []string         `yaml:"authentication,omitempty"`
 	ExternalController string           `yaml:"external-controller"`
 	Secret             string           `yaml:"secret"`
 	Profile            profile          `yaml:"profile"`
@@ -115,7 +103,7 @@ type tun struct {
 
 func Build(opts Options) ([]byte, error) {
 	doc := document{
-		Mode:     opts.RoutingMode,
+		Mode:     "rule",
 		LogLevel: opts.LogLevel,
 
 		FindProcessMode:    "always",
@@ -147,12 +135,6 @@ func Build(opts Options) ([]byte, error) {
 	if opts.MixedPort != 0 {
 		doc.MixedPort = opts.MixedPort
 		doc.BindAddress = "127.0.0.1"
-		switch {
-		case opts.Auth != nil:
-			doc.Authentication = []string{opts.Auth.User + ":" + opts.Auth.Password}
-		case !opts.AllowAnonymous:
-			return nil, ErrPortWithoutAuth
-		}
 	}
 
 	out, err := yaml.Marshal(doc)

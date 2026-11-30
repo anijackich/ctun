@@ -27,7 +27,7 @@ func TestUpdatePersistsAndReloads(t *testing.T) {
 
 	if _, err := store.Update(func(s *Settings) {
 		s.Locale = "ru"
-		s.RoutingMode = RoutingGlobal
+		s.TunnelMode = TunnelProxy
 		s.InspectorWidth = 400
 	}); err != nil {
 		t.Fatal(err)
@@ -46,14 +46,14 @@ func TestUpdatePersistsAndReloads(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := reloaded.Get()
-	if got.Locale != "ru" || got.RoutingMode != RoutingGlobal || got.InspectorWidth != 400 {
+	if got.Locale != "ru" || got.TunnelMode != TunnelProxy || got.InspectorWidth != 400 {
 		t.Fatalf("reloaded %+v", got)
 	}
 }
 
 func TestInvalidValuesAreNormalized(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
-	raw := `{"tunnelMode":"bogus","routingMode":"x","mixedPort":80,"logLevel":"loud","inspectorWidth":9000,"theme":"sepia",
+	raw := `{"tunnelMode":"bogus","mixedPort":80,"logLevel":"loud","inspectorWidth":9000,"theme":"sepia",
 		"latency":{"method":"udp","url":"ftp://x","timeoutMs":10,"concurrency":500}}`
 	if err := os.WriteFile(path, []byte(raw), 0o600); err != nil {
 		t.Fatal(err)
@@ -64,7 +64,7 @@ func TestInvalidValuesAreNormalized(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, def := store.Get(), Default()
-	if got.TunnelMode != def.TunnelMode || got.RoutingMode != def.RoutingMode ||
+	if got.TunnelMode != def.TunnelMode ||
 		got.MixedPort != def.MixedPort || got.LogLevel != def.LogLevel || got.Theme != "" {
 		t.Fatalf("not normalized: %+v", got)
 	}

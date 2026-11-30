@@ -3,23 +3,20 @@ package app
 import "ctun/internal/settings"
 
 type SettingsPatch struct {
-	Locale         *string               `json:"locale,omitempty"`
-	Theme          *string               `json:"theme,omitempty"`
-	TrayIcon       *string               `json:"trayIcon,omitempty"`
-	TunnelMode     *settings.TunnelMode  `json:"tunnelMode,omitempty"`
-	RoutingMode    *settings.RoutingMode `json:"routingMode,omitempty"`
-	MixedPort      *int                  `json:"mixedPort,omitempty"`
-	PortAuth       *bool                 `json:"portAuth,omitempty"`
-	SystemProxy    *bool                 `json:"systemProxy,omitempty"`
-	LogLevel       *string               `json:"logLevel,omitempty"`
-	TunStack       *string               `json:"tunStack,omitempty"`
-	InspectorOpen  *bool                 `json:"inspectorOpen,omitempty"`
-	InspectorWidth *int                  `json:"inspectorWidth,omitempty"`
-	DNS            *settings.DNS         `json:"dns,omitempty"`
-	Latency        *settings.Latency     `json:"latency,omitempty"`
-	AutoInterval   *int                  `json:"autoInterval,omitempty"`
-	AutoSwitchPct  *int                  `json:"autoSwitchPercent,omitempty"`
-	CloseOnSwitch  *bool                 `json:"closeOnSwitch,omitempty"`
+	Locale         *string              `json:"locale,omitempty"`
+	Theme          *string              `json:"theme,omitempty"`
+	TrayIcon       *string              `json:"trayIcon,omitempty"`
+	TunnelMode     *settings.TunnelMode `json:"tunnelMode,omitempty"`
+	MixedPort      *int                 `json:"mixedPort,omitempty"`
+	LogLevel       *string              `json:"logLevel,omitempty"`
+	TunStack       *string              `json:"tunStack,omitempty"`
+	InspectorOpen  *bool                `json:"inspectorOpen,omitempty"`
+	InspectorWidth *int                 `json:"inspectorWidth,omitempty"`
+	DNS            *settings.DNS        `json:"dns,omitempty"`
+	Latency        *settings.Latency    `json:"latency,omitempty"`
+	AutoInterval   *int                 `json:"autoInterval,omitempty"`
+	AutoSwitchPct  *int                 `json:"autoSwitchPercent,omitempty"`
+	CloseOnSwitch  *bool                `json:"closeOnSwitch,omitempty"`
 }
 
 type SettingsService struct {
@@ -44,13 +41,8 @@ func (s *SettingsService) Update(patch SettingsPatch) (settings.Settings, error)
 	emit(EventSettings, after)
 	s.core.syncSystemSettings()
 
-	if after.RoutingMode != before.RoutingMode {
-		if err := s.core.applyRoutingMode(after.RoutingMode); err != nil {
-			return after, err
-		}
-	}
 	if after.TunnelMode != before.TunnelMode || after.MixedPort != before.MixedPort ||
-		after.PortAuth != before.PortAuth || after.LogLevel != before.LogLevel ||
+		after.LogLevel != before.LogLevel ||
 		after.TunStack != before.TunStack {
 		return after, s.core.restart()
 	}
@@ -74,17 +66,7 @@ func (p SettingsPatch) apply(st *settings.Settings) {
 	set(&st.Theme, p.Theme)
 	set(&st.TrayIcon, p.TrayIcon)
 	set(&st.TunnelMode, p.TunnelMode)
-	set(&st.RoutingMode, p.RoutingMode)
 	set(&st.MixedPort, p.MixedPort)
-	set(&st.PortAuth, p.PortAuth)
-	set(&st.SystemProxy, p.SystemProxy)
-
-	if p.SystemProxy != nil && *p.SystemProxy {
-		st.PortAuth = false
-	}
-	if p.PortAuth != nil && *p.PortAuth {
-		st.SystemProxy = false
-	}
 	set(&st.LogLevel, p.LogLevel)
 	set(&st.TunStack, p.TunStack)
 	set(&st.InspectorOpen, p.InspectorOpen)

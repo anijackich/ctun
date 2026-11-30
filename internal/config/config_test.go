@@ -1,7 +1,6 @@
 package config
 
 import (
-	"errors"
 	"flag"
 	"os"
 	"path/filepath"
@@ -33,11 +32,9 @@ func golden(t *testing.T, name string, got []byte) {
 
 func TestBuildProxyMode(t *testing.T) {
 	out, err := Build(Options{
-		RoutingMode: "rule",
-		LogLevel:    "warning",
-		MixedPort:   7890,
-		Auth:        &Credentials{User: "ctun", Password: "pass"},
-		Controller:  Controller{Addr: "127.0.0.1:41234", Secret: "s3cret"},
+		LogLevel:   "warning",
+		MixedPort:  7890,
+		Controller: Controller{Addr: "127.0.0.1:41234", Secret: "s3cret"},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -47,21 +44,13 @@ func TestBuildProxyMode(t *testing.T) {
 
 func TestBuildWithoutPortOmitsListener(t *testing.T) {
 	out, err := Build(Options{
-		RoutingMode: "global",
-		LogLevel:    "info",
-		Controller:  Controller{Addr: "127.0.0.1:41234", Secret: "s3cret"},
+		LogLevel:   "info",
+		Controller: Controller{Addr: "127.0.0.1:41234", Secret: "s3cret"},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	golden(t, "no-port", out)
-}
-
-func TestBuildRejectsPortWithoutAuth(t *testing.T) {
-	_, err := Build(Options{MixedPort: 7890, Controller: Controller{Addr: "127.0.0.1:1"}})
-	if !errors.Is(err, ErrPortWithoutAuth) {
-		t.Fatalf("err = %v, want ErrPortWithoutAuth", err)
-	}
 }
 
 func ruRouting(p *Profile) *Routing {
@@ -78,11 +67,10 @@ func TestBuildLinkListProfileWithUserRouting(t *testing.T) {
 		{"name": "🇫🇮 FI", "type": "vless", "server": "fi.example.com", "port": 443, "uuid": "00000000-0000-0000-0000-000000000000"},
 	}}
 	out, err := Build(Options{
-		RoutingMode: "rule",
-		LogLevel:    "warning",
-		Controller:  Controller{Addr: "127.0.0.1:41234", Secret: "s3cret"},
-		Profile:     p,
-		Routing:     ruRouting(p),
+		LogLevel:   "warning",
+		Controller: Controller{Addr: "127.0.0.1:41234", Secret: "s3cret"},
+		Profile:    p,
+		Routing:    ruRouting(p),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -92,9 +80,8 @@ func TestBuildLinkListProfileWithUserRouting(t *testing.T) {
 
 func TestBuildKeepsProfileOwnRouting(t *testing.T) {
 	out, err := Build(Options{
-		RoutingMode: "rule",
-		LogLevel:    "warning",
-		Controller:  Controller{Addr: "127.0.0.1:41234", Secret: "s3cret"},
+		LogLevel:   "warning",
+		Controller: Controller{Addr: "127.0.0.1:41234", Secret: "s3cret"},
 		Profile: &Profile{
 			Proxies:     []map[string]any{{"name": "a", "type": "socks5", "server": "127.0.0.1", "port": 1080}},
 			ProxyGroups: []map[string]any{{"name": "Main", "type": "select", "proxies": []any{"a", "DIRECT"}}},
@@ -127,12 +114,11 @@ func TestBuildTUNHasNoListenerAndFakeIPDNS(t *testing.T) {
 		{"name": "🇩🇪 DE", "type": "socks5", "server": "de.example.com", "port": 1080},
 	}}
 	out, err := Build(Options{
-		RoutingMode: "rule",
-		LogLevel:    "warning",
-		Controller:  Controller{Addr: "127.0.0.1:41234", Secret: "s3cret"},
-		TUN:         &TUN{Stack: "mixed"},
-		Profile:     p,
-		Routing:     ruRouting(p),
+		LogLevel:   "warning",
+		Controller: Controller{Addr: "127.0.0.1:41234", Secret: "s3cret"},
+		TUN:        &TUN{Stack: "mixed"},
+		Profile:    p,
+		Routing:    ruRouting(p),
 	})
 	if err != nil {
 		t.Fatal(err)

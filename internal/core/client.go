@@ -112,10 +112,6 @@ func (c *Client) Version(ctx context.Context) (string, error) {
 	return v.Version, nil
 }
 
-func (c *Client) SetMode(ctx context.Context, mode string) error {
-	return c.do(ctx, http.MethodPatch, "/configs", map[string]string{"mode": mode}, nil)
-}
-
 func (c *Client) Proxies(ctx context.Context) (map[string]ProxyState, error) {
 	var resp struct {
 		Proxies map[string]ProxyState `json:"proxies"`

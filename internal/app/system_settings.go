@@ -15,10 +15,6 @@ type proxyTarget struct {
 	bypassLAN bool
 }
 
-func (s *CoreService) SystemProxySupported() bool {
-	return s.proxyManager.Supported()
-}
-
 func (s *CoreService) syncSystemSettings() {
 	s.proxySync.trigger()
 	s.dnsSync.trigger()
@@ -32,12 +28,12 @@ func (s *CoreService) tunRunning() bool {
 
 func (s *CoreService) systemProxyTarget() proxyTarget {
 	opts := s.settings.Get()
-	if !opts.SystemProxy || opts.TunnelMode != settings.TunnelProxy {
+	if opts.TunnelMode != settings.TunnelProxy {
 		return proxyTarget{}
 	}
 	s.mu.Lock()
 	port := s.creds.port
-	if s.client == nil || s.creds.password != "" {
+	if s.client == nil {
 		port = 0
 	}
 	s.mu.Unlock()

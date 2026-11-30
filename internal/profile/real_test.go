@@ -55,10 +55,9 @@ func TestRealSubscription(t *testing.T) {
 	t.Logf("servers=%d kinds=%v groups=%d", len(layer.Proxies), kinds, len(config.Groups(layer)))
 
 	cfg, err := config.Build(config.Options{
-		RoutingMode: "rule",
-		LogLevel:    "warning",
-		Controller:  config.Controller{Addr: "127.0.0.1:1", Secret: "x"},
-		Profile:     layer,
+		LogLevel:   "warning",
+		Controller: config.Controller{Addr: "127.0.0.1:1", Secret: "x"},
+		Profile:    layer,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -82,7 +81,9 @@ func TestRealSubscription(t *testing.T) {
 	start := time.Now()
 	var mu sync.Mutex
 	reachable, first := 0, time.Duration(0)
-	latency.Run(ctx, names, latency.Direct(layer.Proxies), func(_ string, delay int) {
+	probe := latency.Probe{Method: latency.Head, URL: config.DefaultTestURL}
+	limits := latency.Limits{Timeout: 5 * time.Second, Concurrency: 16}
+	latency.Run(ctx, names, latency.Direct(layer.Proxies, config.DefaultNameservers, probe), limits, func(_ string, delay int) {
 		mu.Lock()
 		defer mu.Unlock()
 		if first == 0 {

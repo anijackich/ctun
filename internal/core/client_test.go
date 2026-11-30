@@ -2,7 +2,6 @@ package core
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -40,24 +39,6 @@ func TestClientReportsHTTPErrors(t *testing.T) {
 	_, err := c.Version(context.Background())
 	if err == nil || !strings.Contains(err.Error(), "401") {
 		t.Fatalf("err = %v, want 401", err)
-	}
-}
-
-func TestSetModePatchesConfigs(t *testing.T) {
-	var got map[string]string
-	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPatch || r.URL.Path != "/configs" {
-			http.Error(w, "unexpected", http.StatusBadRequest)
-			return
-		}
-		_ = json.NewDecoder(r.Body).Decode(&got)
-		w.WriteHeader(http.StatusNoContent)
-	})
-	if err := c.SetMode(context.Background(), "global"); err != nil {
-		t.Fatal(err)
-	}
-	if got["mode"] != "global" {
-		t.Fatalf("body = %v", got)
 	}
 }
 

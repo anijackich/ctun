@@ -9,7 +9,7 @@ const LIVE_GROUPS_REFRESH_MS = 15_000
 // Let the core settle on the new route before asking for the exit address.
 const EXIT_LOOKUP_DELAY_MS = 1200
 
-const EMPTY_SESSION: Session = { uploaded: 0, downloaded: 0, connections: 0, memory: 0 }
+const EMPTY_SESSION: Session = { uploaded: 0, downloaded: 0, connections: 0, memory: 0, appMemory: 0, totalMemory: 0 }
 
 export interface CoreError {
   code?: CoreErrorCode

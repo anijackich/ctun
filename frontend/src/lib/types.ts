@@ -6,9 +6,6 @@ export type CoreStatus = 'stopped' | 'starting' | 'running' | 'stopping'
 export const TUNNEL_MODES = ['tun', 'proxy'] as const
 export type TunnelMode = (typeof TUNNEL_MODES)[number]
 
-export const ROUTING_MODES = ['rule', 'global', 'direct'] as const
-export type RoutingMode = (typeof ROUTING_MODES)[number]
-
 export const LOG_LEVELS = ['error', 'warning', 'info', 'debug'] as const
 export type LogLevel = (typeof LOG_LEVELS)[number]
 
@@ -50,10 +47,7 @@ export interface AppSettings {
   theme: Theme
   trayIcon: TrayIcon
   tunnelMode: TunnelMode
-  routingMode: RoutingMode
   mixedPort: number
-  portAuth: boolean
-  systemProxy: boolean
   logLevel: LogLevel
   tunStack: TunStack
   inspectorOpen: boolean
@@ -108,6 +102,8 @@ export interface Session {
   downloaded: number
   connections: number
   memory: number
+  appMemory: number
+  totalMemory: number
 }
 
 export interface ExitInfo {

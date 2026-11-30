@@ -64,8 +64,6 @@ export const backend = {
   coreState: () => CoreService.State().then(toState),
   start: () => CoreService.Start(),
   stop: () => CoreService.Stop(),
-  proxyURL: () => CoreService.ProxyURL(),
-  systemProxySupported: () => CoreService.SystemProxySupported(),
   coreVersion: () => CoreService.CoreVersion(),
   exitInfo: (): Promise<ExitInfo> => CoreService.ExitInfo(),
 

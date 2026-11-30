@@ -48,7 +48,6 @@ export function ActiveRules({ query }: { query: string }) {
   if (data.rules.length === 0) return <PageEmpty>{t.routing.empty}</PageEmpty>
   return (
     <div className={`${styles.content} enter`}>
-          <ModeNotice />
           {!data.live && <p className={styles.notice}>{t.routing.offline}</p>}
           {data.ruleSets.length > 0 && <RuleSets sets={data.ruleSets} live={data.live} onUpdated={reload} />}
           <section className={styles.section}>
@@ -62,21 +61,6 @@ export function ActiveRules({ query }: { query: string }) {
               <RuleTable rules={rules} data={data} />
             )}
           </section>
-    </div>
-  )
-}
-
-function ModeNotice() {
-  const t = useT()
-  const mode = useApp((s) => s.settings?.routingMode)
-  const setRoutingMode = useApp((s) => s.setRoutingMode)
-  if (mode !== 'global' && mode !== 'direct') return null
-  return (
-    <div className={`${styles.notice} ${styles.mode}`}>
-      <span>{t.routing.mode[mode]}</span>
-      <Button variant="primary" onClick={() => setRoutingMode('rule')}>
-        {t.routing.useRules}
-      </Button>
     </div>
   )
 }

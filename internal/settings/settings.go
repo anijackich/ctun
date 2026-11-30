@@ -22,14 +22,6 @@ const (
 	TunnelProxy TunnelMode = "proxy"
 )
 
-type RoutingMode string
-
-const (
-	RoutingRule   RoutingMode = "rule"
-	RoutingGlobal RoutingMode = "global"
-	RoutingDirect RoutingMode = "direct"
-)
-
 var (
 	logLevels = []string{"error", "warning", "info", "debug"}
 	tunStacks = []string{"system", "gvisor", "mixed"}
@@ -62,22 +54,17 @@ const (
 )
 
 type Settings struct {
-	Locale      string      `json:"locale"`
-	Theme       string      `json:"theme"`
-	TrayIcon    string      `json:"trayIcon"`
-	TunnelMode  TunnelMode  `json:"tunnelMode"`
-	RoutingMode RoutingMode `json:"routingMode"`
-	MixedPort   int         `json:"mixedPort"`
-	PortAuth    bool        `json:"portAuth"`
-	// SystemProxy points the OS proxy at the mixed port in proxy mode. Browsers cannot
-	// authenticate to a system proxy, so it is mutually exclusive with PortAuth.
-	SystemProxy    bool    `json:"systemProxy"`
-	LogLevel       string  `json:"logLevel"`
-	TunStack       string  `json:"tunStack"`
-	InspectorOpen  bool    `json:"inspectorOpen"`
-	InspectorWidth int     `json:"inspectorWidth"`
-	DNS            DNS     `json:"dns"`
-	Latency        Latency `json:"latency"`
+	Locale         string     `json:"locale"`
+	Theme          string     `json:"theme"`
+	TrayIcon       string     `json:"trayIcon"`
+	TunnelMode     TunnelMode `json:"tunnelMode"`
+	MixedPort      int        `json:"mixedPort"`
+	LogLevel       string     `json:"logLevel"`
+	TunStack       string     `json:"tunStack"`
+	InspectorOpen  bool       `json:"inspectorOpen"`
+	InspectorWidth int        `json:"inspectorWidth"`
+	DNS            DNS        `json:"dns"`
+	Latency        Latency    `json:"latency"`
 	// AutoInterval is how often, in seconds, Auto re-tests its servers while connected; 0 never.
 	AutoInterval int `json:"autoInterval"`
 	// AutoSwitchPercent is how much faster, in percent, a server must be for a scheduled re-test to switch to it.
@@ -177,9 +164,7 @@ func InvalidNameservers(lines []string) []int {
 func Default() Settings {
 	return Settings{
 		TunnelMode:        TunnelTUN,
-		RoutingMode:       RoutingRule,
 		MixedPort:         7890,
-		PortAuth:          true,
 		LogLevel:          "warning",
 		TunStack:          "mixed",
 		InspectorOpen:     true,
@@ -196,9 +181,6 @@ func (s Settings) normalize() Settings {
 	def := Default()
 	if s.TunnelMode != TunnelTUN && s.TunnelMode != TunnelProxy {
 		s.TunnelMode = def.TunnelMode
-	}
-	if s.RoutingMode != RoutingRule && s.RoutingMode != RoutingGlobal && s.RoutingMode != RoutingDirect {
-		s.RoutingMode = def.RoutingMode
 	}
 	if s.MixedPort < minPort || s.MixedPort > maxPort {
 		s.MixedPort = def.MixedPort
@@ -234,9 +216,6 @@ func (s Settings) normalize() Settings {
 	}
 	if s.Latency.Concurrency < 1 || s.Latency.Concurrency > maxLatencyConcurrency {
 		s.Latency.Concurrency = def.Latency.Concurrency
-	}
-	if s.PortAuth {
-		s.SystemProxy = false
 	}
 	return s
 }
