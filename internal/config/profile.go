@@ -25,8 +25,8 @@ const (
 	PrimaryGroup = "PROXY"
 	AutoGroup    = "AUTO"
 
-	TestURL = "https://www.gstatic.com/generate_204"
-	lanRule = "GEOIP,LAN,DIRECT,no-resolve"
+	DefaultTestURL = "https://www.gstatic.com/generate_204"
+	lanRule        = "GEOIP,LAN,DIRECT,no-resolve"
 )
 
 type Routing struct {
@@ -59,7 +59,7 @@ func ownRouting(p *Profile) ([]map[string]any, []string, map[string]any) {
 		groups[0]["proxies"] = append([]string{AutoGroup}, names...)
 		groups = append(groups, map[string]any{
 			"name": AutoGroup, "type": "url-test", "proxies": names,
-			"url": TestURL, "interval": 300, "tolerance": 50,
+			"url": DefaultTestURL, "interval": 300, "tolerance": 50,
 		})
 	}
 	return groups, nil, nil

@@ -296,6 +296,25 @@ export const ru: Messages = {
     uninstall: 'Удалить',
     installing: 'Ожидание пароля…',
     installHelper: 'Повторить',
+    latency: {
+      title: 'Задержка',
+      method: 'Способ',
+      methods: { head: 'HEAD', get: 'GET', tcp: 'TCP', icmp: 'ICMP' },
+      methodHints: {
+        head: 'запрос через сервер (только заголовки)',
+        get: 'запрос через сервер',
+        tcp: 'соединение с портом сервера',
+        icmp: 'ping до сервера',
+      },
+      url: 'Адрес проверки',
+      urlHint: 'для запросов через сервер',
+      unified: 'Повторный запрос',
+      unifiedHint: 'время второго запроса по открытому соединению',
+      timeout: 'Таймаут',
+      ms: 'мс',
+      concurrency: 'Параллельность',
+      concurrencyHint: 'сколько серверов проверяется одновременно',
+    },
   },
 
   errors: {

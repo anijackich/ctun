@@ -23,7 +23,7 @@ func TestRunReportsEachResultAndFailuresAsZero(t *testing.T) {
 			return d, nil
 		}
 		return 0, errors.New("down")
-	}, func(name string, delay int) {
+	}, Limits{Timeout: time.Second, Concurrency: 4}, func(name string, delay int) {
 		mu.Lock()
 		got[name] = delay
 		mu.Unlock()
@@ -43,7 +43,7 @@ func TestRunStreamsWithoutWaitingForSlowOnes(t *testing.T) {
 				return 0, ctx.Err()
 			}
 			return 1, nil
-		}, func(name string, _ int) { results <- name })
+		}, Limits{Timeout: 200 * time.Millisecond, Concurrency: 4}, func(name string, _ int) { results <- name })
 		close(done)
 	}()
 	select {
@@ -83,7 +83,7 @@ func TestDirectThroughLocalHTTPProxy(t *testing.T) {
 
 	host, port, _ := net.SplitHostPort(proxy.Listener.Addr().String())
 	p, _ := strconv.Atoi(port)
-	test := Direct([]map[string]any{{"name": "local", "type": "http", "server": host, "port": p}}, config.DefaultNameservers)
+	test := Direct([]map[string]any{{"name": "local", "type": "http", "server": host, "port": p}}, config.DefaultNameservers, Probe{Method: Head, URL: config.DefaultTestURL})
 
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
@@ -120,4 +120,22 @@ func TestPhysicalInterfaceSkipsLoopbackAndTunnels(t *testing.T) {
 		t.Fatalf("%s is loopback or a tunnel (flags %v)", name, iface.Flags)
 	}
 	t.Logf("physical uplink: %s", name)
+}
+
+func TestDirectTCPConnectsToTheServer(t *testing.T) {
+	server := httptest.NewServer(http.NotFoundHandler())
+	defer server.Close()
+	host, port, _ := net.SplitHostPort(server.Listener.Addr().String())
+	p, _ := strconv.Atoi(port)
+	test := Direct([]map[string]any{{"name": "local", "type": "http", "server": host, "port": p}}, config.DefaultNameservers, Probe{Method: TCP})
+
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	if delay, err := test(ctx, "local"); err != nil || delay < 1 {
+		t.Fatalf("delay %d, err %v", delay, err)
+	}
+	server.Close()
+	if _, err := test(ctx, "local"); err == nil {
+		t.Fatal("a closed port must fail")
+	}
 }

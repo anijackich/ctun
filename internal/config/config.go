@@ -33,6 +33,9 @@ type Options struct {
 
 	TUN *TUN
 	DNS DNS
+
+	TestURL      string
+	UnifiedDelay bool
 }
 
 type DNS struct {
@@ -54,6 +57,7 @@ type document struct {
 	Mode               string           `yaml:"mode"`
 	LogLevel           string           `yaml:"log-level"`
 	FindProcessMode    string           `yaml:"find-process-mode"`
+	UnifiedDelay       bool             `yaml:"unified-delay,omitempty"`
 	IPv6               bool             `yaml:"ipv6"`
 	AllowLAN           bool             `yaml:"allow-lan"`
 	BindAddress        string           `yaml:"bind-address,omitempty"`
@@ -116,6 +120,7 @@ func Build(opts Options) ([]byte, error) {
 		LogLevel: opts.LogLevel,
 
 		FindProcessMode:    "always",
+		UnifiedDelay:       opts.UnifiedDelay,
 		ExternalController: opts.Controller.Addr,
 		Secret:             opts.Controller.Secret,
 		DNS:                buildDNS(opts.DNS),
@@ -127,6 +132,13 @@ func Build(opts Options) ([]byte, error) {
 		doc.Proxies = p.Proxies
 		doc.ProxyProviders = p.ProxyProviders
 		doc.ProxyGroups, _, _ = ownRouting(p)
+		if len(p.ProxyGroups) == 0 && opts.TestURL != "" {
+			for _, g := range doc.ProxyGroups {
+				if g["name"] == AutoGroup {
+					g["url"] = opts.TestURL
+				}
+			}
+		}
 		r := Rules(p, opts.Routing)
 		doc.Rules, doc.RuleProviders = r.Rules, r.Providers
 	}

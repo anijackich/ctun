@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '../components/Button'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { FormRow, FormSection } from '../components/Form'
+import { NumberInput } from '../components/NumberInput'
 import { PageHeader } from '../components/PageHeader'
 import { Segmented } from '../components/Segmented'
 import { Switch } from '../components/Switch'
@@ -11,6 +12,7 @@ import { backend } from '../lib/backend'
 import { LOG_LEVELS, THEMES, TRAY_ICONS, TUN_STACKS, type AppSettings } from '../lib/types'
 import { useApp } from '../store/app'
 import { DnsSection } from './DnsSection'
+import { LatencySection } from './LatencySection'
 import styles from './Settings.module.css'
 
 const PORT_RANGE = { min: 1024, max: 65535 } as const
@@ -79,9 +81,10 @@ export function Settings() {
 
         <FormSection title={t.settings.proxy} footer={t.settings.proxyFooter}>
           <FormRow label={t.settings.port}>
-            <PortInput
+            <NumberInput
               key={settings.mixedPort}
               value={settings.mixedPort}
+              {...PORT_RANGE}
               onCommit={(mixedPort) => updateSettings({ mixedPort })}
             />
           </FormRow>
@@ -107,35 +110,11 @@ export function Settings() {
           <HelperRow />
         </FormSection>
 
+        <LatencySection latency={settings.latency} />
+
         <DnsSection dns={settings.dns} />
       </div>
     </>
-  )
-}
-
-function PortInput({ value, onCommit }: { value: number; onCommit: (port: number) => void }) {
-  const [draft, setDraft] = useState(String(value))
-
-  const commit = () => {
-    const port = Number(draft)
-    if (Number.isInteger(port) && port >= PORT_RANGE.min && port <= PORT_RANGE.max) {
-      if (port !== value) onCommit(port)
-    } else {
-      setDraft(String(value))
-    }
-  }
-
-  return (
-    <input
-      type="number"
-      className="mono"
-      min={PORT_RANGE.min}
-      max={PORT_RANGE.max}
-      value={draft}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-    />
   )
 }
 

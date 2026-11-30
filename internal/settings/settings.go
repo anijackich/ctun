@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net/url"
 	"os"
 	"slices"
 	"strings"
@@ -34,6 +35,15 @@ var (
 	tunStacks = []string{"system", "gvisor", "mixed"}
 	themes    = []string{"", "light", "dark"}
 	trayIcons = []string{TrayIconSignal, TrayIconFlag, TrayIconLogo}
+
+	latencyMethods = []string{LatencyHead, LatencyGet, LatencyTCP, LatencyICMP}
+)
+
+const (
+	LatencyHead = "head"
+	LatencyGet  = "get"
+	LatencyTCP  = "tcp"
+	LatencyICMP = "icmp"
 )
 
 const (
@@ -61,12 +71,32 @@ type Settings struct {
 	PortAuth    bool        `json:"portAuth"`
 	// SystemProxy points the OS proxy at the mixed port in proxy mode. Browsers cannot
 	// authenticate to a system proxy, so it is mutually exclusive with PortAuth.
-	SystemProxy    bool   `json:"systemProxy"`
-	LogLevel       string `json:"logLevel"`
-	TunStack       string `json:"tunStack"`
-	InspectorOpen  bool   `json:"inspectorOpen"`
-	InspectorWidth int    `json:"inspectorWidth"`
-	DNS            DNS    `json:"dns"`
+	SystemProxy    bool    `json:"systemProxy"`
+	LogLevel       string  `json:"logLevel"`
+	TunStack       string  `json:"tunStack"`
+	InspectorOpen  bool    `json:"inspectorOpen"`
+	InspectorWidth int     `json:"inspectorWidth"`
+	DNS            DNS     `json:"dns"`
+	Latency        Latency `json:"latency"`
+}
+
+type Latency struct {
+	Method      string `json:"method"`
+	URL         string `json:"url"`
+	TimeoutMs   int    `json:"timeoutMs"`
+	Unified     bool   `json:"unified"`
+	Concurrency int    `json:"concurrency"`
+}
+
+const (
+	minLatencyTimeoutMs   = 500
+	maxLatencyTimeoutMs   = 30000
+	maxLatencyConcurrency = 64
+)
+
+func ValidTestURL(raw string) bool {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
 }
 
 type DNS struct {
@@ -145,6 +175,7 @@ func Default() Settings {
 		InspectorOpen:  true,
 		InspectorWidth: 320,
 		DNS:            DefaultDNS(),
+		Latency:        Latency{Method: LatencyHead, URL: config.DefaultTestURL, TimeoutMs: 5000, Unified: true, Concurrency: 16},
 	}
 }
 
@@ -173,6 +204,18 @@ func (s Settings) normalize() Settings {
 	}
 	s.InspectorWidth = min(maxInspectorWidth, max(minInspectorWidth, s.InspectorWidth))
 	s.DNS = s.DNS.normalize()
+	if !slices.Contains(latencyMethods, s.Latency.Method) {
+		s.Latency.Method = def.Latency.Method
+	}
+	if s.Latency.URL = strings.TrimSpace(s.Latency.URL); !ValidTestURL(s.Latency.URL) {
+		s.Latency.URL = def.Latency.URL
+	}
+	if s.Latency.TimeoutMs < minLatencyTimeoutMs || s.Latency.TimeoutMs > maxLatencyTimeoutMs {
+		s.Latency.TimeoutMs = def.Latency.TimeoutMs
+	}
+	if s.Latency.Concurrency < 1 || s.Latency.Concurrency > maxLatencyConcurrency {
+		s.Latency.Concurrency = def.Latency.Concurrency
+	}
 	if s.PortAuth {
 		s.SystemProxy = false
 	}

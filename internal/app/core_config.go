@@ -86,6 +86,8 @@ func (s *CoreService) buildConfig(opts settings.Settings, creds runtimeCreds) ([
 			Servers:     opts.DNS.Servers,
 			ViaProxy:    opts.DNS.ViaProxy,
 		},
+		TestURL:      opts.Latency.URL,
+		UnifiedDelay: opts.Latency.Unified,
 	}
 	if creds.password != "" {
 		cfgOpts.Auth = &config.Credentials{User: proxyUser, Password: creds.password}

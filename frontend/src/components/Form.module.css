@@ -70,3 +70,11 @@
   box-shadow: var(--shadow-control);
   text-align: right;
 }
+
+.row[data-disabled] > * {
+  opacity: 0.4;
+}
+
+.row[data-disabled] .control {
+  pointer-events: none;
+}

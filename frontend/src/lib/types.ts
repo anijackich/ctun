@@ -31,6 +31,17 @@ export interface DnsSettings {
   systemOverride: boolean
 }
 
+export const LATENCY_METHODS = ['head', 'get', 'tcp', 'icmp'] as const
+export type LatencyMethod = (typeof LATENCY_METHODS)[number]
+
+export interface LatencySettings {
+  method: LatencyMethod
+  url: string
+  timeoutMs: number
+  unified: boolean
+  concurrency: number
+}
+
 export const DNS_LISTS = ['nameservers', 'direct', 'servers'] as const
 export type DnsList = (typeof DNS_LISTS)[number]
 
@@ -48,6 +59,7 @@ export interface AppSettings {
   inspectorOpen: boolean
   inspectorWidth: number
   dns: DnsSettings
+  latency: LatencySettings
 }
 
 export type SettingsPatch = Partial<AppSettings>

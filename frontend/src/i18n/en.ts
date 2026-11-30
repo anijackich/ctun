@@ -289,6 +289,25 @@ export const en = {
     uninstall: 'Remove',
     installing: 'Waiting for password…',
     installHelper: 'Try again',
+    latency: {
+      title: 'Ping',
+      method: 'Method',
+      methods: { head: 'HEAD', get: 'GET', tcp: 'TCP', icmp: 'ICMP' },
+      methodHints: {
+        head: 'a request through the server (headers only)',
+        get: 'a request through the server',
+        tcp: 'connection to the server port',
+        icmp: 'ping to the server',
+      },
+      url: 'Test URL',
+      urlHint: 'for requests through the server',
+      unified: 'Repeat request',
+      unifiedHint: 'time of a second request over the open connection',
+      timeout: 'Timeout',
+      ms: 'ms',
+      concurrency: 'Concurrency',
+      concurrencyHint: 'servers tested at once in parallel',
+    },
   },
 
   errors: {
